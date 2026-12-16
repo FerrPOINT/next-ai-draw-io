@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server"
 import { AdmissionError } from "./auth"
-import { pdlcConfig } from "./config"
+import { type PdlcConfig, pdlcConfig } from "./config"
 import {
     authFailure,
     privateResponse,
@@ -8,20 +8,29 @@ import {
     scopeHeader,
 } from "./session"
 
+type Authorized = {
+    config: PdlcConfig
+    admission: Awaited<ReturnType<typeof requireAdmission>>
+}
+
 export function withPdlcAccess(
-    handler: (request: Request) => Response | Promise<Response>,
+    handler: (
+        request: Request,
+        pdlc: Authorized | null,
+    ) => Response | Promise<Response>,
 ) {
     return async (request: Request) => {
         const config = pdlcConfig()
-        if (!config) return handler(request)
+        if (!config) return handler(request, null)
         const safe = request.method === "GET" || request.method === "HEAD"
         if (!safe && request.headers.get("origin") !== config.publicOrigin) {
             return authFailure(
                 new AdmissionError(403, "Cross-origin studio request"),
             )
         }
+        let admission: Authorized["admission"]
         try {
-            const admission = await requireAdmission(
+            admission = await requireAdmission(
                 config,
                 request instanceof NextRequest
                     ? request
@@ -39,6 +48,6 @@ export function withPdlcAccess(
         } catch (error) {
             return authFailure(error)
         }
-        return privateResponse(await handler(request))
+        return privateResponse(await handler(request, { config, admission }))
     }
 }

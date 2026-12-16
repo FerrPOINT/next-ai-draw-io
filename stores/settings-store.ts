@@ -20,8 +20,9 @@ interface SettingsState {
     customSystemMessage: string
     maxOutputTokens: string
     panelWidth: number
-    hydrate: () => void
+    hydrate: (platform?: boolean) => void
     setTheme: (theme: ThemePreference) => void
+    applyTheme: (theme: ThemePreference) => void
     setSendShortcut: (value: SendShortcut) => void
     setMinimalStyle: (value: boolean) => void
     setVlmValidationEnabled: (value: boolean) => void
@@ -84,7 +85,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     maxOutputTokens: "",
     panelWidth: PANEL_DEFAULT_WIDTH,
 
-    hydrate: () => {
+    hydrate: (platform = false) => {
         // A page of another language renders <html> again, without the
         // dark class: put it back
         if (get().hydrated) {
@@ -92,7 +93,12 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
             return
         }
         // Stored as "true"/"false"; missing means follow the system
-        const storedDark = read(STORAGE_KEYS.darkMode)
+        const platformTheme = get().theme
+        const storedDark = platform
+            ? platformTheme === "system"
+                ? null
+                : String(platformTheme === "dark")
+            : read(STORAGE_KEYS.darkMode)
         const theme: ThemePreference =
             storedDark === "true"
                 ? "dark"
@@ -137,6 +143,9 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
             STORAGE_KEYS.darkMode,
             theme === "system" ? null : String(theme === "dark"),
         )
+        get().applyTheme(theme)
+    },
+    applyTheme: (theme) => {
         const isDark =
             theme === "system" ? systemPrefersDark() : theme === "dark"
         set({ theme, isDark })

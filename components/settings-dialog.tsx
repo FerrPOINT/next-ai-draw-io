@@ -173,7 +173,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
     )
 }
 
-function GeneralTab({ open }: { open: boolean }) {
+function GeneralTab({ open, pdlc }: { open: boolean; pdlc: boolean }) {
     const dict = useDictionary()
     const t = dict.settings
     const engine = useChatEngine()
@@ -321,33 +321,35 @@ function GeneralTab({ open }: { open: boolean }) {
         <div>
             <SectionHeading>{t.sectionInterface}</SectionHeading>
             <div className="divide-y divide-border">
-                <Row label={t.theme} description={t.themeDescription}>
-                    <Segmented<ThemePreference>
-                        label={t.theme}
-                        value={theme}
-                        onChange={(theme) => {
-                            noteAction("change theme")
-                            setTheme(theme)
-                        }}
-                        options={[
-                            {
-                                value: "light",
-                                label: t.themeLight,
-                                icon: <Sun />,
-                            },
-                            {
-                                value: "dark",
-                                label: t.themeDarkMode,
-                                icon: <Moon />,
-                            },
-                            {
-                                value: "system",
-                                label: t.themeSystem,
-                                icon: <Monitor />,
-                            },
-                        ]}
-                    />
-                </Row>
+                {!pdlc && (
+                    <Row label={t.theme} description={t.themeDescription}>
+                        <Segmented<ThemePreference>
+                            label={t.theme}
+                            value={theme}
+                            onChange={(theme) => {
+                                noteAction("change theme")
+                                setTheme(theme)
+                            }}
+                            options={[
+                                {
+                                    value: "light",
+                                    label: t.themeLight,
+                                    icon: <Sun />,
+                                },
+                                {
+                                    value: "dark",
+                                    label: t.themeDarkMode,
+                                    icon: <Moon />,
+                                },
+                                {
+                                    value: "system",
+                                    label: t.themeSystem,
+                                    icon: <Monitor />,
+                                },
+                            ]}
+                        />
+                    </Row>
+                )}
                 <Row
                     label={t.language}
                     // The select is greyed while an answer runs: say why
@@ -956,7 +958,7 @@ function AboutTab() {
     )
 }
 
-export function SettingsDialog() {
+export function SettingsDialog({ pdlc = false }: { pdlc?: boolean }) {
     const dict = useDictionary()
     const t = dict.settings
     const engine = useChatEngine()
@@ -1023,7 +1025,7 @@ export function SettingsDialog() {
                             </SettingsHeader>
                             <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 scrollbar-thin">
                                 {current.id === "general" && (
-                                    <GeneralTab open={open} />
+                                    <GeneralTab open={open} pdlc={pdlc} />
                                 )}
                                 {current.id === "drawing" && <DrawingTab />}
                                 {current.id === "feedback" && (

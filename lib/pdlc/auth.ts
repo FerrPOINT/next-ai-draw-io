@@ -157,6 +157,8 @@ export async function verifyAdmission(
     const profile = z
         .object({
             id: z.literal(sub),
+            email: z.string().min(1),
+            display_name: z.string().min(1),
             application_access: z.unknown(),
         })
         .safeParse(reply.body)
@@ -181,18 +183,16 @@ export async function verifyAdmission(
         }
         wallAtReceipt = ownerDate + 1000 + receivedAt - startedAt
     }
+    let access: ReturnType<typeof confirmApplicationAccess>
     try {
-        const access = confirmApplicationAccess(
-            profile.data.application_access,
-            {
-                issuer: config.issuer,
-                subject: sub,
-                startedAt,
-                receivedAt,
-                wallAtReceipt,
-                tokenExpiresAt: exp * 1000,
-            },
-        )
+        access = confirmApplicationAccess(profile.data.application_access, {
+            issuer: config.issuer,
+            subject: sub,
+            startedAt,
+            receivedAt,
+            wallAtReceipt,
+            tokenExpiresAt: exp * 1000,
+        })
         if (!permitsApplication(access, [applicationKey])) {
             throw new AdmissionError(
                 403,
@@ -212,5 +212,14 @@ export async function verifyAdmission(
     const scope = createHash("sha256")
         .update(JSON.stringify([config.issuer, sub]))
         .digest("hex")
-    return { scope, expiresAt: exp }
+    return {
+        scope,
+        expiresAt: exp,
+        access,
+        account: {
+            id: profile.data.id,
+            email: profile.data.email,
+            name: profile.data.display_name,
+        },
+    }
 }

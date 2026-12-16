@@ -13,6 +13,7 @@ import {
     vi,
 } from "vitest"
 import { GET as configRoute } from "@/app/api/config/route"
+import { GET as catalogRoute } from "@/app/api/pdlc/catalog/route"
 import { GET as sessionRoute } from "@/app/api/pdlc/session/route"
 import { GET as login } from "@/app/login/route"
 import { GET as callback, POST as logout } from "@/app/sso/[action]/route"
@@ -44,6 +45,7 @@ beforeAll(async () => {
 beforeEach(() => {
     vi.stubEnv("PDLC_AUTH_ISSUER", auth)
     vi.stubEnv("PDLC_AUTH_INTERNAL_ORIGIN", "")
+    vi.stubEnv("PDLC_ADMIN_INTERNAL_ORIGIN", "https://admin.example.test")
     vi.stubEnv("PDLC_PUBLIC_ORIGIN", studio)
     vi.stubEnv("PDLC_OIDC_CLIENT_ID", clientId)
     vi.stubEnv("PDLC_SESSION_KEY", Buffer.alloc(32, 4).toString("base64url"))
@@ -88,6 +90,18 @@ async function setupLogin(
     const fetchAuth = vi.fn(
         async (input: string | URL | Request, init?: RequestInit) => {
             const url = new URL(input instanceof Request ? input.url : input)
+            if (url.origin === "https://admin.example.test") {
+                expect(url.pathname).toBe("/api/v1/runtime/services")
+                expect(
+                    new Headers(init?.headers).get("authorization"),
+                ).toBeNull()
+                return Response.json({
+                    services: [
+                        { key: clientId, label: "PDLC Diagrams" },
+                        { key: "wiki", label: "Wiki" },
+                    ],
+                })
+            }
             expect(url.origin).toBe(auth)
             if (url.pathname === "/oidc/jwks") {
                 return Response.json({
@@ -115,6 +129,8 @@ async function setupLogin(
             return Response.json(
                 {
                     id: subject,
+                    email: "studio@example.test",
+                    display_name: "Studio Operator",
                     application_access: {
                         schema_version: 1,
                         issuer: auth,
@@ -284,6 +300,33 @@ describe("PDLC authorization", () => {
                 )
             ).status,
         ).toBe(401)
+    })
+
+    it("returns confirmed account data and only allowed catalog entries", async () => {
+        expect(
+            (await catalogRoute(new Request(studio + "/api/pdlc/catalog")))
+                .status,
+        ).toBe(401)
+        const fixture = await setupLogin()
+        const signedIn = await fixture.finish()
+        const cookie = present(
+            signedIn.cookies.get(fixture.config.sessionCookie),
+        )
+        const headers = { cookie: cookie.name + "=" + cookie.value }
+        const session = await sessionRoute(
+            new Request(studio + "/api/pdlc/session", { headers }),
+        )
+        expect(await session.json()).toEqual({
+            id: subject,
+            name: "Studio Operator",
+            email: "studio@example.test",
+        })
+        const catalog = await catalogRoute(
+            new Request(studio + "/api/pdlc/catalog", { headers }),
+        )
+        expect(await catalog.json()).toEqual({
+            services: [{ key: clientId, label: "PDLC Diagrams" }],
+        })
     })
 
     it("rejects foreign state before accessing the token endpoint", async () => {
