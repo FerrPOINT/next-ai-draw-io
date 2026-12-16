@@ -39,6 +39,7 @@ export async function readAuthJson(
     config: PdlcConfig,
     path: string,
     options: RequestInit,
+    maxBytes = 16384,
 ) {
     let response: Response
     try {
@@ -75,7 +76,7 @@ export async function readAuthJson(
             const next = await reader.read()
             if (next.done) break
             size += next.value.byteLength
-            if (size > 16384) throw new Error("Response too large")
+            if (size > maxBytes) throw new Error("Response too large")
             chunks.push(next.value)
         }
         return {
@@ -220,6 +221,28 @@ export async function verifyAdmission(
             id: profile.data.id,
             email: profile.data.email,
             name: profile.data.display_name,
+        },
+        async accountAvatar() {
+            const reply = await readAuthJson(
+                config,
+                "/auth/v2/account/presentation",
+                { headers: { Authorization: "Bearer " + accessToken } },
+                98304,
+            )
+            const value = z
+                .object({
+                    id: z.literal(sub),
+                    avatar_png: z
+                        .string()
+                        .max(93336)
+                        .regex(/^iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/)
+                        .nullable(),
+                })
+                .safeParse(reply.body)
+            if (!value.success) {
+                throw new AdmissionError(503, "Invalid Central Auth avatar")
+            }
+            return value.data.avatar_png
         },
     }
 }

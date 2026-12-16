@@ -27,6 +27,8 @@ const auth = "https://auth.example.test"
 const clientId = "next-ai-draw-io"
 const subject = "123e4567-e89b-12d3-a456-426614174000"
 const signingKeyId = "local-test-key"
+const avatarPng =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl9Z8sAAAAASUVORK5CYII="
 let keyPair: Awaited<ReturnType<typeof generateKeyPair>>
 let publicKey: Awaited<ReturnType<typeof exportJWK>>
 
@@ -120,10 +122,13 @@ async function setupLogin(
                 )
                 return Response.json({ access_token: access, id_token: id })
             }
-            expect(url.pathname).toBe("/auth/me")
             expect(new Headers(init?.headers).get("authorization")).toBe(
                 "Bearer " + access,
             )
+            if (url.pathname === "/auth/v2/account/presentation") {
+                return Response.json({ id: subject, avatar_png: avatarPng })
+            }
+            expect(url.pathname).toBe("/auth/me")
             if (revoked) return new Response(null, { status: 401 })
             const now = Date.now()
             return Response.json(
@@ -320,6 +325,7 @@ describe("PDLC authorization", () => {
             id: subject,
             name: "Studio Operator",
             email: "studio@example.test",
+            avatarPng,
         })
         const catalog = await catalogRoute(
             new Request(studio + "/api/pdlc/catalog", { headers }),
