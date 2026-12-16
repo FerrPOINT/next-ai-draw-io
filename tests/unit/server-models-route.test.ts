@@ -34,7 +34,7 @@ describe("GET /api/server-models", () => {
             }),
         )
 
-        const res = await GET()
+        const res = await GET(new Request("http://localhost/api/server-models"))
         const text = await res.text()
         // All the model picker reads
         expect(JSON.parse(text)).toEqual({

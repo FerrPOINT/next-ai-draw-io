@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { checkAccessCode, rejectCrossSite } from "@/lib/access-code"
 import { classifyLLMError } from "@/lib/llm-errors"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import {
     canListModels,
     listProviderModels,
@@ -21,7 +22,7 @@ export const runtime = "nodejs"
  * settings. Answers { models: null } for providers that cannot list them,
  * so the dialog keeps its suggested models.
  */
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const crossSite = rejectCrossSite(req)
     if (crossSite) return crossSite
     // Sends requests to a URL the client chose, so require the access code
@@ -91,3 +92,5 @@ export async function POST(req: Request) {
         })
     }
 }
+
+export const POST = withPdlcAccess(handlePost)

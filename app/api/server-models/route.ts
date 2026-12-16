@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import { loadFlattenedServerModels } from "@/lib/server-model-config"
 
 // Use dynamic rendering to read AI_MODEL/AI_PROVIDER env vars at runtime
 // This ensures Docker users can set these values when starting containers
 export const dynamic = "force-dynamic"
 
-export async function GET() {
+async function handleGet() {
     const models = await loadFlattenedServerModels()
     // Any visitor can read this list: the names of the server's key and
     // URL variables are for the chat route only
@@ -13,3 +14,5 @@ export async function GET() {
         models: models.map(({ apiKeyEnv, baseUrlEnv, ...model }) => model),
     })
 }
+
+export const GET = withPdlcAccess(handleGet)

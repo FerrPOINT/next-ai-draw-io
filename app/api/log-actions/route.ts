@@ -2,6 +2,7 @@ import { randomUUID } from "crypto"
 import { z } from "zod"
 import { rejectCrossSite } from "@/lib/access-code"
 import { getLangfuseClient } from "@/lib/langfuse"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import { getUserIdFromRequest } from "@/lib/user-id"
 
 // The names of what a user did in the editor since the page last sent them
@@ -23,7 +24,7 @@ const actionsSchema = z.object({
     sessionId: z.string().min(1).max(200).optional(),
 })
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const rejected = rejectCrossSite(req)
     if (rejected) return rejected
 
@@ -87,3 +88,5 @@ export async function POST(req: Request) {
         )
     }
 }
+
+export const POST = withPdlcAccess(handlePost)

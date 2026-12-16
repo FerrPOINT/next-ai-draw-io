@@ -31,6 +31,7 @@ import { getApiEndpoint } from "@/lib/base-path"
 import { type ChatMessageMetadata, noticeOf } from "@/lib/chat-message"
 import { useCopy } from "@/lib/clipboard"
 import { formatMessage } from "@/lib/i18n/utils"
+import { apiFetch } from "@/lib/pdlc/browser"
 import { noteAction } from "@/lib/user-actions"
 import { cn } from "@/lib/utils"
 import { isSendKey, useSettingsStore } from "@/stores/settings-store"
@@ -465,7 +466,7 @@ function AssistantMessage({
         why?: { reasons: FeedbackReason[]; note: string },
     ): Promise<boolean> => {
         try {
-            const res = await fetch(getApiEndpoint("/api/log-feedback"), {
+            const res = await apiFetch(getApiEndpoint("/api/log-feedback"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

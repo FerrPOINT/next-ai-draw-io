@@ -3,6 +3,15 @@ import Negotiator from "negotiator"
 import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 import { i18n } from "./lib/i18n/config"
+import { AdmissionError } from "./lib/pdlc/auth"
+import { pdlcConfig } from "./lib/pdlc/config"
+import {
+    authFailure,
+    localReturnPath,
+    privateResponse,
+    requireAdmission,
+    scopeHeader,
+} from "./lib/pdlc/session"
 
 // Taiwan, Hong Kong and Macau write Traditional Chinese
 const TRADITIONAL_CHINESE = /^zh-(hant|tw|hk|mo)\b/i
@@ -50,7 +59,7 @@ function isLanguageTag(language: string): boolean {
     }
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
     const pathname = request.nextUrl.pathname
 
     if (pathname.startsWith("/api/")) {
@@ -64,6 +73,44 @@ export function proxy(request: NextRequest) {
         return
     }
 
+    if (
+        pathname === "/health" ||
+        pathname === "/login" ||
+        pathname.startsWith("/sso/")
+    )
+        return
+
+    const pdlc = pdlcConfig()
+    const drawio = pathname === "/drawio" || pathname.startsWith("/drawio/")
+    const editorFrame =
+        drawio && (pathname === "/drawio" || pathname.endsWith(".html"))
+    const staticFile = !editorFrame && (drawio || /\.(.*)$/.test(pathname))
+    const pageHeaders = new Headers(request.headers)
+    pageHeaders.delete(scopeHeader)
+    if (pdlc && (editorFrame || !staticFile)) {
+        try {
+            const admission = await requireAdmission(pdlc, request)
+            pageHeaders.set(scopeHeader, admission.scope)
+        } catch (error) {
+            if (
+                !(error instanceof AdmissionError) ||
+                error.status !== 401 ||
+                editorFrame
+            ) {
+                return authFailure(error)
+            }
+            const login = new URL(pdlc.basePath + "/login", pdlc.publicOrigin)
+            login.searchParams.set(
+                "return",
+                localReturnPath(
+                    pdlc,
+                    pdlc.basePath + pathname + request.nextUrl.search,
+                ),
+            )
+            return privateResponse(NextResponse.redirect(login))
+        }
+    }
+
     // Skip static files and Next.js internals
     if (
         pathname.startsWith("/_next/") ||
@@ -71,7 +118,11 @@ export function proxy(request: NextRequest) {
         pathname.includes("/favicon") ||
         /\.(.*)$/.test(pathname)
     ) {
-        return
+        return editorFrame && pdlc
+            ? privateResponse(
+                  NextResponse.next({ request: { headers: pageHeaders } }),
+              )
+            : undefined
     }
 
     // Check if there is any supported locale in the pathname
@@ -101,6 +152,12 @@ export function proxy(request: NextRequest) {
         // path without a locale as the page's address. The home page stays
         // temporary: it is the entry point that picks the visitor's language.
         return NextResponse.redirect(url, pathname === "/" ? 307 : 308)
+    }
+
+    if (pdlc) {
+        return privateResponse(
+            NextResponse.next({ request: { headers: pageHeaders } }),
+        )
     }
 }
 

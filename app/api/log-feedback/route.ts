@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { getLangfuseClient, scoreLatestTrace } from "@/lib/langfuse"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import { getUserIdFromRequest } from "@/lib/user-id"
 
 const feedbackSchema = z.object({
@@ -26,7 +27,7 @@ const feedbackSchema = z.object({
     note: z.string().max(1000).optional(),
 })
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const langfuse = getLangfuseClient()
     if (!langfuse) {
         return Response.json({ success: true, logged: false })
@@ -99,3 +100,5 @@ export async function POST(req: Request) {
         )
     }
 }
+
+export const POST = withPdlcAccess(handlePost)

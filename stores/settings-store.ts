@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { privateStorageKey } from "@/lib/pdlc/browser"
 import { STORAGE_KEYS } from "@/lib/storage"
 
 export type ThemePreference = "light" | "dark" | "system"
@@ -114,7 +115,8 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
             minimalStyle: read(STORAGE_KEYS.minimalStyle) === "true",
             vlmValidationEnabled:
                 read(STORAGE_KEYS.vlmValidationEnabled) === "true",
-            customSystemMessage: read(STORAGE_KEYS.customSystemMessage) ?? "",
+            customSystemMessage:
+                read(privateStorageKey(STORAGE_KEYS.customSystemMessage)) ?? "",
             maxOutputTokens: read(STORAGE_KEYS.maxOutputTokens) ?? "",
             panelWidth: width ? clampPanelWidth(width) : PANEL_DEFAULT_WIDTH,
         })
@@ -153,7 +155,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         set({ vlmValidationEnabled: value })
     },
     setCustomSystemMessage: (value) => {
-        write(STORAGE_KEYS.customSystemMessage, value)
+        write(privateStorageKey(STORAGE_KEYS.customSystemMessage), value)
         set({ customSystemMessage: value })
     },
     setMaxOutputTokens: (value) => {

@@ -1,11 +1,13 @@
 import { LangfuseSpanProcessor } from "@langfuse/otel"
 import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node"
+import { pdlcConfig } from "@/lib/pdlc/config"
 
 export async function register() {
     // Overlay admin settings file onto process.env before anything reads config
     if (process.env.NEXT_RUNTIME === "nodejs") {
         const { applyToEnv } = await import("@/lib/admin/settings")
         applyToEnv()
+        if (pdlcConfig()) return
     }
 
     // Skip telemetry if Langfuse env vars are not configured

@@ -1,3 +1,4 @@
+import { privateStorageKey } from "@/lib/pdlc/browser"
 import { STORAGE_KEYS } from "@/lib/storage"
 
 /**
@@ -53,7 +54,10 @@ export function recentActions(now = Date.now()): string[] {
  * chat traces */
 export function chatSessionId(): string | undefined {
     try {
-        return localStorage.getItem(STORAGE_KEYS.sessionId) || undefined
+        return (
+            localStorage.getItem(privateStorageKey(STORAGE_KEYS.sessionId)) ||
+            undefined
+        )
     } catch {
         return undefined
     }

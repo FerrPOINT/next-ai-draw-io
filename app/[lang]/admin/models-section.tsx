@@ -33,6 +33,7 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { formatMessage } from "@/lib/i18n/utils"
+import { privateStorageKey } from "@/lib/pdlc/browser"
 import { PROVIDERS, type ProviderName } from "@/lib/providers"
 import { STORAGE_KEYS } from "@/lib/storage"
 import { generateId } from "@/lib/types/model-config"
@@ -91,7 +92,9 @@ function ProviderDetail({
                 // EdgeOne's function also checks the access code
                 headers: {
                     "x-access-code":
-                        localStorage.getItem(STORAGE_KEYS.accessCode) || "",
+                        localStorage.getItem(
+                            privateStorageKey(STORAGE_KEYS.accessCode),
+                        ) || "",
                 },
                 body: JSON.stringify({ provider, modelId }),
             })

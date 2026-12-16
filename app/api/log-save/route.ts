@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { getLangfuseClient, scoreLatestTrace } from "@/lib/langfuse"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 
 const saveSchema = z.object({
     filename: z.string().min(1).max(255),
@@ -7,7 +8,7 @@ const saveSchema = z.object({
     sessionId: z.string().min(1).max(200).optional(),
 })
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const langfuse = getLangfuseClient()
     if (!langfuse) {
         return Response.json({ success: true, logged: false })
@@ -50,3 +51,5 @@ export async function POST(req: Request) {
         )
     }
 }
+
+export const POST = withPdlcAccess(handlePost)

@@ -205,3 +205,5 @@ Open [http://localhost:6002](http://localhost:6002).
 [![Star History Chart](https://api.star-history.com/svg?repos=DayuanJiang/next-ai-draw-io&type=date&legend=top-left)](https://www.star-history.com/#DayuanJiang/next-ai-draw-io&type=date&legend=top-left)
 
 </div>
+
+See [PDLC integration](docs/pdlc-integration.md) for Central Auth configuration in the PDLC fork.

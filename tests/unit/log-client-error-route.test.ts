@@ -23,9 +23,17 @@ beforeEach(() => {
 
 describe("/api/log-client-error", () => {
     it("says whether reports are kept", async () => {
-        expect(await (await GET()).json()).toEqual({ enabled: true })
+        expect(
+            await (
+                await GET(new Request("http://localhost/api/log-client-error"))
+            ).json(),
+        ).toEqual({ enabled: true })
         langfuse = null
-        expect(await (await GET()).json()).toEqual({ enabled: false })
+        expect(
+            await (
+                await GET(new Request("http://localhost/api/log-client-error"))
+            ).json(),
+        ).toEqual({ enabled: false })
     })
 
     it("records an error the page saw as a client-error trace", async () => {

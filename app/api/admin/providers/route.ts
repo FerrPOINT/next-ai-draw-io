@@ -14,6 +14,7 @@ import {
     isSettingsWritable,
     saveSettings,
 } from "@/lib/admin/settings"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import {
     loadEnvServerModelsConfig,
     loadRawServerModelsConfig,
@@ -52,13 +53,13 @@ async function payload() {
     }
 }
 
-export async function GET(req: Request) {
+async function handleGet(req: Request) {
     const authError = checkAdminAuth(req)
     if (authError) return authError
     return Response.json(await payload())
 }
 
-export async function PUT(req: Request) {
+async function handlePut(req: Request) {
     const authError = checkAdminAuth(req)
     if (authError) return authError
 
@@ -111,3 +112,6 @@ export async function PUT(req: Request) {
 
     return Response.json(await payload())
 }
+
+export const GET = withPdlcAccess(handleGet)
+export const PUT = withPdlcAccess(handlePut)

@@ -1,3 +1,4 @@
+import { withPdlcAccess } from "@/lib/pdlc/api"
 /**
  * API endpoint for VLM-based diagram validation.
  * Accepts a PNG image and answers with the validation result as JSON.
@@ -34,7 +35,7 @@ interface ValidateDiagramRequest {
 const notChecked = (code: string, error: string) =>
     Response.json({ error, code }, { status: 503 })
 
-export async function POST(req: Request): Promise<Response> {
+async function handlePost(req: Request): Promise<Response> {
     const crossSite = rejectCrossSite(req)
     if (crossSite) return crossSite
     // Uses the server's model credentials, so require the access code
@@ -180,3 +181,5 @@ export async function POST(req: Request): Promise<Response> {
         )
     }
 }
+
+export const POST = withPdlcAccess(handlePost)

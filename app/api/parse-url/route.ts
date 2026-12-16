@@ -2,6 +2,7 @@ import { extractFromHtml } from "@extractus/article-extractor"
 import { NextResponse } from "next/server"
 import TurndownService from "turndown"
 import { checkAccessCode, rejectCrossSite } from "@/lib/access-code"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import { readLimitedBody } from "@/lib/read-limited-body"
 import { blockedUrlReason, publicOnlyDispatcher } from "@/lib/ssrf-protection"
 
@@ -47,7 +48,7 @@ function detectCharset(
 // A failure the user can act on carries a `code`, and the numbers that go
 // with it: the page shows its own text for the code (dict.url.errors), in
 // its language. `error` is for other callers and the logs.
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const crossSite = rejectCrossSite(req)
     if (crossSite) return crossSite
     const accessError = checkAccessCode(req)
@@ -262,3 +263,5 @@ export async function POST(req: Request) {
         )
     }
 }
+
+export const POST = withPdlcAccess(handlePost)

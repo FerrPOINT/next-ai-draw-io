@@ -1,6 +1,7 @@
 import { checkAccessCode } from "@/lib/access-code"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     if (checkAccessCode(req)) {
         return Response.json(
             { valid: false, message: "Invalid or missing access code" },
@@ -10,3 +11,5 @@ export async function POST(req: Request) {
 
     return Response.json({ valid: true, message: "Access code is valid" })
 }
+
+export const POST = withPdlcAccess(handlePost)
