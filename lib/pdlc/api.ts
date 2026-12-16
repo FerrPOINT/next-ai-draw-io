@@ -39,21 +39,6 @@ export function withPdlcAccess(
         } catch (error) {
             return authFailure(error)
         }
-        // Upstream provider integrations may forward cookies from the request.
-        // Keep the PDLC bindings on the studio's own origin.
-        const headers = new Headers(request.headers)
-        const cookies = (headers.get("cookie") ?? "")
-            .split(";")
-            .filter((cookie) => {
-                const name = cookie.trim().split("=", 1)[0]
-                return (
-                    name !== config.sessionCookie && name !== config.loginCookie
-                )
-            })
-            .join(";")
-            .trim()
-        if (cookies) headers.set("cookie", cookies)
-        else headers.delete("cookie")
-        return privateResponse(await handler(new Request(request, { headers })))
+        return privateResponse(await handler(request))
     }
 }

@@ -57,6 +57,7 @@ import {
     withOutputTokenLimitFallback,
 } from "@/lib/output-token-limit"
 import { withPdlcAccess } from "@/lib/pdlc/api"
+import { providerCookieHeader } from "@/lib/pdlc/config"
 import { PROVIDERS, type ProviderName } from "@/lib/providers"
 import {
     type FlattenedServerModel,
@@ -275,7 +276,7 @@ async function handleChatRequest(req: Request): Promise<Response> {
     }
 
     // Get cookie header for EdgeOne authentication (eo_token, eo_time)
-    const cookieHeader = req.headers.get("cookie")
+    const cookieHeader = providerCookieHeader(req)
 
     const clientOverrides = {
         // Server model provider takes precedence over client header; the

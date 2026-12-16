@@ -91,3 +91,19 @@ export function pdlcConfig(env = process.env) {
 }
 
 export type PdlcConfig = NonNullable<ReturnType<typeof pdlcConfig>>
+
+/** EdgeOne can keep its own cookies. Studio bindings remain on our origin. */
+export function providerCookieHeader(request: Request) {
+    const header = request.headers.get("cookie")
+    const config = pdlcConfig()
+    if (!config || !header) return header
+    const cookies = header
+        .split(";")
+        .filter((cookie) => {
+            const name = cookie.trim().split("=", 1)[0]
+            return name !== config.sessionCookie && name !== config.loginCookie
+        })
+        .join(";")
+        .trim()
+    return cookies || null
+}

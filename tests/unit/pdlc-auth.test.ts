@@ -17,7 +17,7 @@ import { GET as sessionRoute } from "@/app/api/pdlc/session/route"
 import { GET as login } from "@/app/login/route"
 import { GET as callback, POST as logout } from "@/app/sso/[action]/route"
 import { withPdlcAccess } from "@/lib/pdlc/api"
-import { pdlcConfig } from "@/lib/pdlc/config"
+import { pdlcConfig, providerCookieHeader } from "@/lib/pdlc/config"
 import { scopeHeader } from "@/lib/pdlc/session"
 import { proxy } from "@/proxy"
 
@@ -243,7 +243,7 @@ describe("PDLC authorization", () => {
 
         const protectedWrite = withPdlcAccess((request) =>
             Response.json({
-                cookie: request.headers.get("cookie"),
+                cookie: providerCookieHeader(request),
             }),
         )
         const allowed = await protectedWrite(
