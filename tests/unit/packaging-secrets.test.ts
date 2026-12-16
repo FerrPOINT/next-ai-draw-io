@@ -22,7 +22,7 @@ const root = process.cwd()
 describe("the builder's saved API keys", () => {
     it("stay out of the Docker build context", () => {
         const ignored = readFileSync(path.join(root, ".dockerignore"), "utf8")
-        expect(ignored.split("\n")).toContain("data")
+        expect(ignored.split(/\r?\n/)).toContain("data")
     })
 
     it("stay out of the desktop app's server folder", () => {
