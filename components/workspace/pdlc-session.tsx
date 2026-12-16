@@ -22,7 +22,7 @@ import { z } from "zod"
 import { getApiEndpoint, getBasePath } from "@/lib/base-path"
 import { apiFetch } from "@/lib/pdlc/browser"
 import { useSettingsStore } from "@/stores/settings-store"
-import { brandingFavicon } from "../../node_modules/@pdlc/ui/src/lib/branding-marks.js"
+import { renderPdlcFavicon } from "./pdlc-favicon"
 
 const labels = createInstance()
 void labels.init({
@@ -64,6 +64,7 @@ const publishedBranding = z.object({
         design: z.object({
             version: z.literal(1),
             initial_theme: z.enum(["dark", "gray", "light"]),
+            font_preset: z.enum(["system", "inter", "noto-sans"]),
             favicon: z.object({
                 mode: z.enum(["auto", "logo", "image"]),
                 image: brandingAsset.nullable(),
@@ -105,6 +106,7 @@ function StudioMark() {
                 markDocument.design.marks = branding.design.marks
                 markDocument.design.radii.mark = branding.design.radii.mark
                 markDocument.design.favicon = branding.design.favicon
+                markDocument.design.font_preset = branding.design.font_preset
                 setPlatformDefault(branding.design.initial_theme)
                 setDocument(markDocument)
             })
@@ -121,7 +123,7 @@ function StudioMark() {
         const icon = window.document.createElement("link")
         icon.rel = "icon"
         icon.type = "image/png"
-        void brandingFavicon(document, theme)
+        void renderPdlcFavicon(document, theme)
             .then((source) => {
                 if (!current || !source) return
                 icon.href = source
