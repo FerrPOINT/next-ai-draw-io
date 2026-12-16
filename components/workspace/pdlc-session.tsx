@@ -22,6 +22,7 @@ import { z } from "zod"
 import { getApiEndpoint, getBasePath } from "@/lib/base-path"
 import { apiFetch } from "@/lib/pdlc/browser"
 import { useSettingsStore } from "@/stores/settings-store"
+import { brandingFavicon } from "../../node_modules/@pdlc/ui/src/lib/branding-marks.js"
 
 const labels = createInstance()
 void labels.init({
@@ -39,6 +40,12 @@ const accountShape = z.object({
     avatarPng: z.string().nullable(),
 })
 
+const brandingAsset = z.object({
+    id: z.string(),
+    name: z.string(),
+    url: z.url({ protocol: /^https?$/ }),
+})
+
 const brandingMark = z.object({
     kind: z.enum(["letters", "icon", "image"]),
     count: z.union([z.literal(1), z.literal(2), z.literal(4)]),
@@ -48,13 +55,7 @@ const brandingMark = z.object({
     background: z.string().regex(/^#[0-9a-f]{6}$/i),
     shape: z.enum(["square", "rounded", "circle"]),
     fit: z.enum(["contain", "cover"]),
-    image: z
-        .object({
-            id: z.string(),
-            name: z.string(),
-            url: z.url({ protocol: /^https?$/ }),
-        })
-        .nullable(),
+    image: brandingAsset.nullable(),
 })
 
 const publishedBranding = z.object({
@@ -63,6 +64,10 @@ const publishedBranding = z.object({
         design: z.object({
             version: z.literal(1),
             initial_theme: z.enum(["dark", "gray", "light"]),
+            favicon: z.object({
+                mode: z.enum(["auto", "logo", "image"]),
+                image: brandingAsset.nullable(),
+            }),
             radii: z.object({ mark: z.number().int().min(0).max(16) }),
             marks: z.object({
                 common: brandingMark,
@@ -99,6 +104,7 @@ function StudioMark() {
                 markDocument.product_short_name = branding.product_short_name
                 markDocument.design.marks = branding.design.marks
                 markDocument.design.radii.mark = branding.design.radii.mark
+                markDocument.design.favicon = branding.design.favicon
                 setPlatformDefault(branding.design.initial_theme)
                 setDocument(markDocument)
             })
@@ -108,6 +114,25 @@ function StudioMark() {
             setPlatformDefault(null)
         }
     }, [setPlatformDefault])
+
+    useEffect(() => {
+        if (!document) return
+        let current = true
+        const icon = window.document.createElement("link")
+        icon.rel = "icon"
+        icon.type = "image/png"
+        void brandingFavicon(document, theme)
+            .then((source) => {
+                if (!current || !source) return
+                icon.href = source
+                window.document.head.append(icon)
+            })
+            .catch(() => undefined)
+        return () => {
+            current = false
+            icon.remove()
+        }
+    }, [document, theme])
 
     return (
         <Button asChild variant="ghost" size="icon">

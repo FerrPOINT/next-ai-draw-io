@@ -8,6 +8,7 @@ import { ProblemReports } from "@/components/problem-report"
 import { SiteAnalytics } from "@/components/site-analytics"
 import { AppToaster } from "@/components/workspace/app-toaster"
 import { DictionaryProvider } from "@/hooks/use-dictionary"
+import { getAssetUrl } from "@/lib/base-path"
 import type { Locale } from "@/lib/i18n/config"
 import { i18n } from "@/lib/i18n/config"
 import { getDictionary, hasLocale } from "@/lib/i18n/dictionaries"
@@ -127,9 +128,7 @@ export async function generateMetadata({
                 "max-snippet": -1,
             },
         },
-        icons: {
-            icon: "/favicon.ico",
-        },
+        ...(!pdlcConfig() && { icons: { icon: getAssetUrl("/favicon.ico") } }),
         // The home page's; other pages set their own
         alternates: localeAlternates(lang, ""),
     }
