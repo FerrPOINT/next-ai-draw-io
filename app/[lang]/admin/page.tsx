@@ -19,6 +19,7 @@ import {
 } from "@/lib/admin/settings-registry"
 import { getApiEndpoint } from "@/lib/base-path"
 import { formatMessage } from "@/lib/i18n/utils"
+import { apiFetch, privateStorageKey } from "@/lib/pdlc/browser"
 import { cn } from "@/lib/utils"
 import {
     type AdminProvider,
@@ -143,7 +144,10 @@ export default function AdminPage() {
                 applySettingsResponse(settingsData)
                 applyProvidersResponse(providersData)
                 setAuthedPassword(pw)
-                sessionStorage.setItem(SESSION_PASSWORD_KEY, pw)
+                sessionStorage.setItem(
+                    privateStorageKey(SESSION_PASSWORD_KEY),
+                    pw,
+                )
             } catch (err) {
                 setAuthError(
                     err instanceof Error ? err.message : dict.admin.loginFailed,
@@ -157,7 +161,9 @@ export default function AdminPage() {
 
     // Restore session on mount
     useEffect(() => {
-        const stored = sessionStorage.getItem(SESSION_PASSWORD_KEY)
+        const stored = sessionStorage.getItem(
+            privateStorageKey(SESSION_PASSWORD_KEY),
+        )
         if (stored) void login(stored)
     }, [login])
 
@@ -270,14 +276,17 @@ export default function AdminPage() {
                 applyProvidersResponse(data)
             }
             if (Object.keys(pending).length > 0) {
-                const res = await fetch(getApiEndpoint("/api/admin/settings"), {
-                    method: "PUT",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-admin-password": authedPassword,
+                const res = await apiFetch(
+                    getApiEndpoint("/api/admin/settings"),
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "x-admin-password": authedPassword,
+                        },
+                        body: JSON.stringify({ values: pending }),
                     },
-                    body: JSON.stringify({ values: pending }),
-                })
+                )
                 const data = await res.json().catch(() => ({}))
                 if (!res.ok) {
                     // Per-field validation errors come back as {errors: {...}}

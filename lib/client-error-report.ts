@@ -1,5 +1,6 @@
 import { toast } from "sonner"
 import { getApiEndpoint } from "@/lib/base-path"
+import { apiFetch } from "@/lib/pdlc/browser"
 import type { RequestDiagnostics } from "@/lib/request-diagnostics"
 import { chatSessionId, recentActions } from "@/lib/user-actions"
 import { useUiStore } from "@/stores/ui-store"
@@ -122,7 +123,7 @@ const recorded = new Set<string>()
 /** Whether the server keeps reports (Langfuse is set up); asked once per
  * page load. Without it the page offers a GitHub issue instead. */
 export function reportsEnabled(): Promise<boolean> {
-    enabled ??= fetch(getApiEndpoint(ENDPOINT))
+    enabled ??= apiFetch(getApiEndpoint(ENDPOINT))
         .then((res) => res.json())
         .then((data) => data?.enabled === true)
         .catch(() => false)
@@ -132,7 +133,7 @@ export function reportsEnabled(): Promise<boolean> {
 /** Sends a report; true when the server kept it */
 export async function sendErrorReport(report: ErrorReport): Promise<boolean> {
     try {
-        const res = await fetch(getApiEndpoint(ENDPOINT), {
+        const res = await apiFetch(getApiEndpoint(ENDPOINT), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             // Still sent when the user reloads right after a crash. Not for

@@ -56,6 +56,7 @@ import { useDictionary } from "@/hooks/use-dictionary"
 import type { UseModelConfigReturn } from "@/hooks/use-model-config"
 import { getApiEndpoint } from "@/lib/base-path"
 import { formatMessage } from "@/lib/i18n/utils"
+import { apiFetch, privateStorageKey } from "@/lib/pdlc/browser"
 import type { ListedModel } from "@/lib/provider-models"
 import { hasCredentials, isValidBaseUrl } from "@/lib/provider-setup"
 import { PROVIDERS, publicDefaultUrl } from "@/lib/providers"
@@ -125,7 +126,9 @@ const latestTestRun = new Map<string, number>()
 /** Providers as last saved (the model config is saved on every change) */
 function savedProviders(): ProviderConfig[] {
     try {
-        const stored = localStorage.getItem(STORAGE_KEYS.modelConfigs)
+        const stored = localStorage.getItem(
+            privateStorageKey(STORAGE_KEYS.modelConfigs),
+        )
         return stored
             ? (JSON.parse(stored) as { providers: ProviderConfig[] }).providers
             : []
@@ -428,14 +431,16 @@ export function ModelConfigDialog({
         setFetchingFor((current) => [...current, providerId])
         if (!auto) setFetchModelsError("")
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 getApiEndpoint("/api/provider-models"),
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                         "x-access-code":
-                            localStorage.getItem(STORAGE_KEYS.accessCode) || "",
+                            localStorage.getItem(
+                                privateStorageKey(STORAGE_KEYS.accessCode),
+                            ) || "",
                     },
                     body: JSON.stringify({
                         provider: selectedProvider.provider,
@@ -742,7 +747,7 @@ export function ModelConfigDialog({
                 let update: Partial<ModelConfig>
                 let code: string | undefined
                 try {
-                    const response = await fetch(
+                    const response = await apiFetch(
                         getApiEndpoint("/api/validate-model"),
                         {
                             method: "POST",
@@ -750,7 +755,9 @@ export function ModelConfigDialog({
                                 "Content-Type": "application/json",
                                 "x-access-code":
                                     localStorage.getItem(
-                                        STORAGE_KEYS.accessCode,
+                                        privateStorageKey(
+                                            STORAGE_KEYS.accessCode,
+                                        ),
                                     ) || "",
                             },
                             body: JSON.stringify({

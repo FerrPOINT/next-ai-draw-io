@@ -1,6 +1,7 @@
 import type { MaskedSecret as SecretValue } from "@/lib/admin/auth"
 import type { AdminProviderInput as AdminProvider } from "@/lib/admin/providers"
 import { getApiEndpoint } from "@/lib/base-path"
+import { apiFetch } from "@/lib/pdlc/browser"
 import type { ProviderName } from "@/lib/types/model-config"
 
 export const SESSION_PASSWORD_KEY = "next-ai-draw-io-admin-password"
@@ -42,7 +43,7 @@ export interface EnvProvider {
 }
 
 export async function adminFetch(path: string, pw: string, init?: RequestInit) {
-    const res = await fetch(getApiEndpoint(path), {
+    const res = await apiFetch(getApiEndpoint(path), {
         ...init,
         headers: {
             ...init?.headers,

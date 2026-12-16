@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { checkAccessCode, rejectCrossSite } from "@/lib/access-code"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import {
     type TestModelRequest,
     testModelConnection,
@@ -8,7 +9,7 @@ import {
 export const runtime = "nodejs"
 
 // The Settings dialog's Test button: a model on the user's own credentials
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const crossSite = rejectCrossSite(req)
     if (crossSite) return crossSite
     // Lets the server send requests to arbitrary URLs, so require the access code
@@ -27,3 +28,5 @@ export async function POST(req: Request) {
     // A URL in the request is one the user typed, never the server's own
     return testModelConnection(req, body, false)
 }
+
+export const POST = withPdlcAccess(handlePost)

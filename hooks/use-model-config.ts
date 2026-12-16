@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { getApiEndpoint } from "@/lib/base-path"
+import { apiFetch, privateStorageKey } from "@/lib/pdlc/browser"
 import { PROVIDERS } from "@/lib/providers"
 import type { FlattenedServerModel } from "@/lib/server-model-config"
 import { STORAGE_KEYS } from "@/lib/storage"
@@ -48,7 +49,9 @@ function parseStoredConfig(stored: string): MultiModelConfig {
  * Load config from localStorage
  */
 function loadConfig(): MultiModelConfig {
-    const stored = localStorage.getItem(STORAGE_KEYS.modelConfigs)
+    const stored = localStorage.getItem(
+        privateStorageKey(STORAGE_KEYS.modelConfigs),
+    )
     if (stored) {
         try {
             return parseStoredConfig(stored)
@@ -68,7 +71,9 @@ function saveConfig(config: MultiModelConfig): void {
     // with their keys, for the version that saved them
     let unknown: MultiModelConfig["providers"] = []
     try {
-        const stored = localStorage.getItem(STORAGE_KEYS.modelConfigs)
+        const stored = localStorage.getItem(
+            privateStorageKey(STORAGE_KEYS.modelConfigs),
+        )
         if (stored) {
             unknown = (JSON.parse(stored) as MultiModelConfig).providers.filter(
                 (p) => !isKnownProvider(p),
@@ -78,7 +83,7 @@ function saveConfig(config: MultiModelConfig): void {
         // Unreadable: nothing to keep
     }
     localStorage.setItem(
-        STORAGE_KEYS.modelConfigs,
+        privateStorageKey(STORAGE_KEYS.modelConfigs),
         JSON.stringify({
             ...config,
             providers: [...config.providers, ...unknown],
@@ -155,7 +160,7 @@ export function useModelConfig(): UseModelConfigReturn {
     }, [])
 
     function loadServerModels() {
-        fetch(getApiEndpoint("/api/server-models"))
+        apiFetch(getApiEndpoint("/api/server-models"))
             .then((res) => {
                 if (!res.ok) {
                     console.error(
@@ -418,10 +423,13 @@ export function getSelectedAIConfig(): {
     }
 
     // Get access code (separate from model config)
-    const accessCode = localStorage.getItem(STORAGE_KEYS.accessCode) || ""
+    const accessCode =
+        localStorage.getItem(privateStorageKey(STORAGE_KEYS.accessCode)) || ""
 
     // Load multi-model config
-    const stored = localStorage.getItem(STORAGE_KEYS.modelConfigs)
+    const stored = localStorage.getItem(
+        privateStorageKey(STORAGE_KEYS.modelConfigs),
+    )
     if (!stored) return { ...empty, accessCode }
 
     let config: MultiModelConfig

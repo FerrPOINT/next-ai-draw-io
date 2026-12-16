@@ -1,6 +1,7 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb"
 import { nanoid } from "nanoid"
 import { toast } from "sonner"
+import { privateStorageKey } from "@/lib/pdlc/browser"
 import type { DiagramVersion } from "@/stores/versions-store"
 
 // Constants
@@ -59,35 +60,39 @@ let dbPromise: Promise<IDBPDatabase<ChatSessionDB>> | null = null
 async function getDB(): Promise<IDBPDatabase<ChatSessionDB>> {
     if (!dbPromise) {
         // A failed or lost connection is not cached: the next call reopens it
-        dbPromise = openDB<ChatSessionDB>(DB_NAME, DB_VERSION, {
-            upgrade(db, oldVersion) {
-                if (oldVersion < 1) {
-                    const store = db.createObjectStore(STORE_NAME, {
-                        keyPath: "id",
-                    })
-                    store.createIndex("by-updated", "updatedAt")
-                }
+        dbPromise = openDB<ChatSessionDB>(
+            privateStorageKey(DB_NAME),
+            DB_VERSION,
+            {
+                upgrade(db, oldVersion) {
+                    if (oldVersion < 1) {
+                        const store = db.createObjectStore(STORE_NAME, {
+                            keyPath: "id",
+                        })
+                        store.createIndex("by-updated", "updatedAt")
+                    }
+                },
+                blocked() {
+                    // An older tab keeps the DB open, so the upgrade has to wait
+                    toast.warning(
+                        "Please close other tabs of this app to finish updating chat storage.",
+                        { id: "idb-upgrade-blocked", duration: 10000 },
+                    )
+                },
+                blocking(_currentVersion, _blockedVersion, event) {
+                    // Another tab needs to upgrade the DB: close our connection so
+                    // it is not stuck, and reopen on the next call
+                    const db = event.target as IDBDatabase
+                    db.close()
+                    dbPromise = null
+                },
+                terminated() {
+                    // The browser closed the connection (e.g. Safari after a long
+                    // time in the background)
+                    dbPromise = null
+                },
             },
-            blocked() {
-                // An older tab keeps the DB open, so the upgrade has to wait
-                toast.warning(
-                    "Please close other tabs of this app to finish updating chat storage.",
-                    { id: "idb-upgrade-blocked", duration: 10000 },
-                )
-            },
-            blocking(_currentVersion, _blockedVersion, event) {
-                // Another tab needs to upgrade the DB: close our connection so
-                // it is not stuck, and reopen on the next call
-                const db = event.target as IDBDatabase
-                db.close()
-                dbPromise = null
-            },
-            terminated() {
-                // The browser closed the connection (e.g. Safari after a long
-                // time in the background)
-                dbPromise = null
-            },
-        }).catch((error) => {
+        ).catch((error) => {
             dbPromise = null
             throw error
         })

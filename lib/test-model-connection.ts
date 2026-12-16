@@ -12,6 +12,7 @@ import {
     isQuotaEnabled,
 } from "@/lib/dynamo-quota-manager"
 import { classifyLLMError, logText } from "@/lib/llm-errors"
+import { providerCookieHeader } from "@/lib/pdlc/config"
 import { PROVIDERS, type ProviderName } from "@/lib/providers"
 import { allowPrivateUrls, isPrivateUrl } from "@/lib/ssrf-protection"
 import { normalizeBaseUrl } from "@/lib/types/model-config"
@@ -253,7 +254,7 @@ export async function testModelConnection(
             // the access code
             ...(onSiteFunction && {
                 headers: {
-                    cookie: req.headers.get("cookie") || "",
+                    cookie: providerCookieHeader(req) || "",
                     "x-access-code": req.headers.get("x-access-code") || "",
                 },
             }),

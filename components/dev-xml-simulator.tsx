@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { privateStorageKey } from "@/lib/pdlc/browser"
 import { prepareNewDiagram } from "@/packages/mcp-server/src/new-diagram.ts"
 
 // Dev XML presets for streaming simulator
@@ -149,7 +150,9 @@ export function DevXmlSimulator({
 
     // Restore dev XML from localStorage on mount (after hydration)
     useEffect(() => {
-        const saved = localStorage.getItem("dev-xml-simulator")
+        const saved = localStorage.getItem(
+            privateStorageKey("dev-xml-simulator"),
+        )
         if (saved) setDevXml(saved)
         devXmlInitializedRef.current = true
     }, [])
@@ -157,7 +160,7 @@ export function DevXmlSimulator({
     // Save dev XML to localStorage (only after initial load)
     useEffect(() => {
         if (devXmlInitializedRef.current) {
-            localStorage.setItem("dev-xml-simulator", devXml)
+            localStorage.setItem(privateStorageKey("dev-xml-simulator"), devXml)
         }
     }, [devXml])
 

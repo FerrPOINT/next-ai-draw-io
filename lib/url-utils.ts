@@ -2,6 +2,7 @@ import { z } from "zod"
 import { getApiEndpoint } from "@/lib/base-path"
 import type { Dictionary } from "@/lib/i18n/dictionaries"
 import { formatMessage } from "@/lib/i18n/utils"
+import { apiFetch, privateStorageKey } from "@/lib/pdlc/browser"
 import { STORAGE_KEYS } from "@/lib/storage"
 
 export interface UrlData {
@@ -23,12 +24,14 @@ export async function extractUrlContent(
     url: string,
     dict: Dictionary,
 ): Promise<UrlData> {
-    const response = await fetch(getApiEndpoint("/api/parse-url"), {
+    const response = await apiFetch(getApiEndpoint("/api/parse-url"), {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
             "x-access-code":
-                localStorage.getItem(STORAGE_KEYS.accessCode) || "",
+                localStorage.getItem(
+                    privateStorageKey(STORAGE_KEYS.accessCode),
+                ) || "",
         },
         body: JSON.stringify({ url }),
     })

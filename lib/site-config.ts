@@ -1,4 +1,5 @@
 import { getApiEndpoint } from "@/lib/base-path"
+import { apiFetch } from "@/lib/pdlc/browser"
 
 /** What the server tells every page about itself (app/api/config) */
 export interface SiteConfig {
@@ -17,7 +18,7 @@ let config: Promise<SiteConfig> | undefined
  * asked again the next time
  */
 export function siteConfig(): Promise<SiteConfig> {
-    config ??= fetch(getApiEndpoint("/api/config"))
+    config ??= apiFetch(getApiEndpoint("/api/config"))
         .then((res) => res.json())
         .catch(() => {
             config = undefined

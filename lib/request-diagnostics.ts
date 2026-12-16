@@ -1,3 +1,4 @@
+import { apiFetch } from "@/lib/pdlc/browser"
 /**
  * What the browser knew when a chat request failed. It goes with the
  * error's record and tells a request that never got an answer (the device
@@ -39,7 +40,7 @@ export const watchedFetch: typeof fetch = async (input, init) => {
     startedAt = performance.now()
     answerStarted = false
     hidden = document.visibilityState === "hidden"
-    const response = await fetch(input, init)
+    const response = await apiFetch(input, init)
     answerStarted = true
     return response
 }

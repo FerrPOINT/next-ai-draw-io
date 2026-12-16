@@ -1,5 +1,7 @@
 "use client"
 
+import { apiFetch } from "@/lib/pdlc/browser"
+
 /**
  * Hook for VLM-based diagram validation: one request, one JSON result.
  */
@@ -32,7 +34,7 @@ export function useValidateDiagram() {
             const controller = new AbortController()
             controllerRef.current = controller
             try {
-                const res = await fetch(
+                const res = await apiFetch(
                     getApiEndpoint("/api/validate-diagram"),
                     {
                         method: "POST",

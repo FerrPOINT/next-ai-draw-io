@@ -33,6 +33,7 @@ import {
     takeCanvasInput,
 } from "@/lib/drawio/editor-bridge"
 import { formatMessage } from "@/lib/i18n/utils"
+import { apiFetch } from "@/lib/pdlc/browser"
 import { noteActionOnce } from "@/lib/user-actions"
 import {
     BLANK_MXFILE,
@@ -684,7 +685,7 @@ export function DiagramProvider({ children }: { children: React.ReactNode }) {
         sessionId?: string,
     ) => {
         try {
-            await fetch(getApiEndpoint("/api/log-save"), {
+            await apiFetch(getApiEndpoint("/api/log-save"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ filename, format, sessionId }),

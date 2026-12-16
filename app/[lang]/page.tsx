@@ -5,6 +5,7 @@ import { Suspense } from "react"
 import { Workspace } from "@/components/workspace/workspace"
 import { DiagramProvider } from "@/contexts/diagram-context"
 import { getDictionary, hasLocale } from "@/lib/i18n/dictionaries"
+import { pdlcConfig } from "@/lib/pdlc/config"
 
 // The editor fills the window and the canvas has its own zoom, so the page
 // around it keeps its size under a pinch
@@ -48,7 +49,7 @@ export default async function Home({
                     <Suspense
                         fallback={<div className="fixed inset-0 bg-canvas" />}
                     >
-                        <Workspace />
+                        <Workspace pdlc={Boolean(pdlcConfig())} />
                     </Suspense>
                 </main>
             </DiagramProvider>

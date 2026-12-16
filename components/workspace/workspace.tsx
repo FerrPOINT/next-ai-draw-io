@@ -18,6 +18,7 @@ import { SettingsDialog } from "@/components/settings-dialog"
 import { BrandMark } from "@/components/workspace/brand-mark"
 import { DocsButton } from "@/components/workspace/docs-button"
 import { IconButton } from "@/components/workspace/icon-button"
+import { PdlcSession } from "@/components/workspace/pdlc-session"
 import { useDiagram } from "@/contexts/diagram-context"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { usePanelWidth } from "@/hooks/use-panel-width"
@@ -121,7 +122,7 @@ function StartBar({
 }
 
 /** The whole editor: canvas, chat panel, dialogs */
-export function Workspace() {
+export function Workspace({ pdlc = false }: { pdlc?: boolean }) {
     const hydrate = useSettingsStore((s) => s.hydrate)
     useEffect(() => {
         hydrate()
@@ -132,13 +133,13 @@ export function Workspace() {
     return (
         <ChatEngineProvider>
             <ChatVersionsProvider>
-                <WorkspaceLayout />
+                <WorkspaceLayout pdlc={pdlc} />
             </ChatVersionsProvider>
         </ChatEngineProvider>
     )
 }
 
-function WorkspaceLayout() {
+function WorkspaceLayout({ pdlc }: { pdlc: boolean }) {
     const dict = useDictionary()
     const engine = useChatEngine()
     const { chartXML, saveDiagramToFile } = useDiagram()
@@ -278,6 +279,7 @@ function WorkspaceLayout() {
             {/* One canvas for both layouts: a new one would reload draw.io
                 and lose its undo history */}
             <div className="absolute inset-0 flex flex-col">
+                {pdlc && <PdlcSession />}
                 <div className="relative min-h-0 flex-1">
                     {/* Under the start screen the canvas takes no focus:
                         Tab would go into the hidden draw.io, and keys typed

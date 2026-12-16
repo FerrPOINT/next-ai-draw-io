@@ -7,6 +7,7 @@ import {
 } from "@/lib/admin/providers"
 import { getEnvFallback } from "@/lib/admin/settings"
 import { envVarsOf, globalBaseUrl } from "@/lib/ai-providers"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import { PROVIDERS } from "@/lib/providers"
 import { testModelConnection } from "@/lib/test-model-connection"
 
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic"
 // unsaved). Secret fields arrive either as plaintext (newly typed) or as
 // masked {isSet} markers, which are resolved against settings.json — so
 // testing works both before and after saving.
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const authError = checkAdminAuth(req)
     if (authError) return authError
 
@@ -86,3 +87,5 @@ export async function POST(req: Request) {
         serverCredentials,
     )
 }
+
+export const POST = withPdlcAccess(handlePost)

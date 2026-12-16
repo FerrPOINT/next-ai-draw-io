@@ -58,6 +58,7 @@ import {
 } from "@/lib/client-error-report"
 import { i18n, type Locale } from "@/lib/i18n/config"
 import { formatMessage } from "@/lib/i18n/utils"
+import { apiFetch, privateStorageKey } from "@/lib/pdlc/browser"
 import { formatRelativeTime } from "@/lib/relative-time"
 import { getSession } from "@/lib/session-storage"
 import { STORAGE_KEYS } from "@/lib/storage"
@@ -198,10 +199,13 @@ function GeneralTab({ open }: { open: boolean }) {
 
     useEffect(() => {
         if (!open) return
-        setAccessCode(localStorage.getItem(STORAGE_KEYS.accessCode) || "")
+        setAccessCode(
+            localStorage.getItem(privateStorageKey(STORAGE_KEYS.accessCode)) ||
+                "",
+        )
         setAccessError("")
         // Re-check on every open: a stale cached value would hide the field
-        fetch(getApiEndpoint("/api/config"))
+        apiFetch(getApiEndpoint("/api/config"))
             .then((res) => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`)
                 return res.json()
@@ -262,7 +266,7 @@ function GeneralTab({ open }: { open: boolean }) {
         setAccessError("")
         setIsVerifying(true)
         try {
-            const response = await fetch(
+            const response = await apiFetch(
                 getApiEndpoint("/api/verify-access-code"),
                 {
                     method: "POST",
@@ -276,7 +280,10 @@ function GeneralTab({ open }: { open: boolean }) {
                 setAccessError(t.accessCodeWrong)
                 return
             }
-            localStorage.setItem(STORAGE_KEYS.accessCode, code)
+            localStorage.setItem(
+                privateStorageKey(STORAGE_KEYS.accessCode),
+                code,
+            )
             toast.success(t.accessCodeSaved)
         } catch {
             setAccessError(dict.errors.networkError)
@@ -420,7 +427,9 @@ function GeneralTab({ open }: { open: boolean }) {
                                         // when the server asks for a code)
                                         autoFocus={
                                             !localStorage.getItem(
-                                                STORAGE_KEYS.accessCode,
+                                                privateStorageKey(
+                                                    STORAGE_KEYS.accessCode,
+                                                ),
                                             )
                                         }
                                         type="password"
@@ -509,7 +518,7 @@ function DrawingTab() {
         max: number
     } | null>(null)
     useEffect(() => {
-        fetch(getApiEndpoint("/api/config"))
+        apiFetch(getApiEndpoint("/api/config"))
             .then((res) => res.json())
             .then((data) => setTokenLimits(data.maxOutputTokens))
             .catch(() => {})

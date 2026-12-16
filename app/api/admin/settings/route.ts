@@ -11,6 +11,7 @@ import {
     SETTINGS_REGISTRY,
     type SettingDef,
 } from "@/lib/admin/settings-registry"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -26,7 +27,7 @@ function serializeSettings() {
     })
 }
 
-export async function GET(req: Request) {
+async function handleGet(req: Request) {
     const authError = checkAdminAuth(req)
     if (authError) return authError
 
@@ -58,7 +59,7 @@ function validateValue(def: SettingDef, value: string): string | null {
     }
 }
 
-export async function PUT(req: Request) {
+async function handlePut(req: Request) {
     const authError = checkAdminAuth(req)
     if (authError) return authError
 
@@ -120,3 +121,6 @@ export async function PUT(req: Request) {
         settings: serializeSettings(),
     })
 }
+
+export const GET = withPdlcAccess(handleGet)
+export const PUT = withPdlcAccess(handlePut)

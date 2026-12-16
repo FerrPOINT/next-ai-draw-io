@@ -6,6 +6,7 @@ import { useDictionary } from "@/hooks/use-dictionary"
 import { toastUnexpectedError } from "@/lib/client-error-report"
 import type { Dictionary } from "@/lib/i18n/dictionaries"
 import { formatMessage } from "@/lib/i18n/utils"
+import { privateStorageKey } from "@/lib/pdlc/browser"
 import {
     type ChatSession,
     createEmptySession,
@@ -207,12 +208,15 @@ export function useSessionManager(
                     let hasSettings = true
                     try {
                         const config = JSON.parse(
-                            localStorage.getItem(STORAGE_KEYS.modelConfigs) ??
-                                "{}",
+                            localStorage.getItem(
+                                privateStorageKey(STORAGE_KEYS.modelConfigs),
+                            ) ?? "{}",
                         )
                         hasSettings =
                             (config.providers?.length ?? 0) > 0 ||
-                            !!localStorage.getItem(STORAGE_KEYS.accessCode)
+                            !!localStorage.getItem(
+                                privateStorageKey(STORAGE_KEYS.accessCode),
+                            )
                     } catch {
                         // Unreadable: treat as settings, and stay
                     }

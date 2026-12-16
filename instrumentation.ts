@@ -6,6 +6,8 @@ export async function register() {
     if (process.env.NEXT_RUNTIME === "nodejs") {
         const { applyToEnv } = await import("@/lib/admin/settings")
         applyToEnv()
+        const { pdlcConfig } = await import("@/lib/pdlc/config")
+        if (pdlcConfig()) return
     }
 
     // Skip telemetry if Langfuse env vars are not configured

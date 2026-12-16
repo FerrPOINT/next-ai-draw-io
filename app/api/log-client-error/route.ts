@@ -2,6 +2,7 @@ import { randomUUID } from "crypto"
 import { z } from "zod"
 import { rejectCrossSite } from "@/lib/access-code"
 import { getLangfuseClient } from "@/lib/langfuse"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 import { getUserIdFromRequest } from "@/lib/user-id"
 
 // A front-end error the page recorded by itself, or that the user reported
@@ -53,11 +54,11 @@ const reportSchema = z.object({
 })
 
 /** Whether reports are kept; the page offers a GitHub issue when not */
-export function GET() {
+function handleGet() {
     return Response.json({ enabled: !!getLangfuseClient() })
 }
 
-export async function POST(req: Request) {
+async function handlePost(req: Request) {
     const rejected = rejectCrossSite(req)
     if (rejected) return rejected
 
@@ -144,3 +145,6 @@ export async function POST(req: Request) {
         )
     }
 }
+
+export const GET = withPdlcAccess(handleGet)
+export const POST = withPdlcAccess(handlePost)

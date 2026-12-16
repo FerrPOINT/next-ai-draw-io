@@ -1,4 +1,5 @@
 import { getApiEndpoint } from "@/lib/base-path"
+import { apiFetch } from "@/lib/pdlc/browser"
 import { siteConfig } from "@/lib/site-config"
 import {
     type Action,
@@ -36,7 +37,7 @@ export function startUsageLog() {
 
 function postActions(actions: Action[], sessionId?: string) {
     const now = Date.now()
-    fetch(getApiEndpoint("/api/log-actions"), {
+    apiFetch(getApiEndpoint("/api/log-actions"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Still sent when the page is closing

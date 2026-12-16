@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Instrument_Sans, JetBrains_Mono } from "next/font/google"
+import { headers } from "next/headers"
 import { notFound } from "next/navigation"
 import Script from "next/script"
 import { LocaleProvider } from "@/components/canvas/locale-context"
@@ -10,6 +11,8 @@ import { DictionaryProvider } from "@/hooks/use-dictionary"
 import type { Locale } from "@/lib/i18n/config"
 import { i18n } from "@/lib/i18n/config"
 import { getDictionary, hasLocale } from "@/lib/i18n/dictionaries"
+import { pdlcConfig } from "@/lib/pdlc/config"
+import { scopeHeader } from "@/lib/pdlc/session"
 import {
     APP_DESCRIPTION,
     KEYWORDS,
@@ -47,6 +50,10 @@ const jetbrainsMono = JetBrains_Mono({
 const TRANSLATOR_GUARD_SCRIPT = `(function(){var p=Node.prototype,r=p.removeChild,i=p.insertBefore;p.removeChild=function(c){return c.parentNode===this?r.apply(this,arguments):c};p.insertBefore=function(n,b){return !b||b.parentNode===this?i.apply(this,arguments):n}})()`
 
 // Phones can zoom the site's pages; the editor's page has its own viewport
+// The Docker image is built before PDLC settings exist. Bind browser storage
+// to the admitted subject on every served page, including prebuilt images.
+export const dynamic = "force-dynamic"
+
 export const viewport: Viewport = {
     width: "device-width",
     initialScale: 1,
@@ -139,6 +146,9 @@ export default async function RootLayout({
     if (!hasLocale(lang)) notFound()
     const validLang = lang as Locale
     const dictionary = await getDictionary(validLang)
+    const pdlc = pdlcConfig()
+    const scope = pdlc ? (await headers()).get(scopeHeader) : null
+    if (pdlc && !scope) notFound()
 
     const jsonLd = {
         "@context": "https://schema.org",
@@ -161,7 +171,11 @@ export default async function RootLayout({
     }
 
     return (
-        <html lang={validLang} suppressHydrationWarning>
+        <html
+            lang={validLang}
+            data-pdlc-scope={scope ?? undefined}
+            suppressHydrationWarning
+        >
             <head>
                 {/* Apply dark mode before the first paint (no white flash) */}
                 <Script id="theme-init" strategy="beforeInteractive">
@@ -188,7 +202,7 @@ export default async function RootLayout({
                     <ProblemReports />
                 </DictionaryProvider>
             </body>
-            <SiteAnalytics />
+            {!pdlc && <SiteAnalytics />}
         </html>
     )
 }

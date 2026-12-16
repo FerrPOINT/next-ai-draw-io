@@ -61,6 +61,7 @@ import { clearHighlights } from "@/lib/drawio/editor-bridge"
 import { formatMessage } from "@/lib/i18n/utils"
 import { isLookupTool } from "@/lib/lookup-tools"
 import { isPdfFile, isTextFile } from "@/lib/pdf-utils"
+import { privateStorageKey } from "@/lib/pdlc/browser"
 import { requestDiagnostics, watchedFetch } from "@/lib/request-diagnostics"
 import type { SessionMetadata, StoredMessage } from "@/lib/session-storage"
 import { sanitizeMessages } from "@/lib/session-storage"
@@ -400,7 +401,10 @@ export function ChatEngineProvider({
         const params = new URLSearchParams(window.location.search)
         const prompt = params.get("prompt")
         if (prompt) {
-            sessionStorage.setItem(SESSION_STORAGE_INPUT_KEY, prompt)
+            sessionStorage.setItem(
+                privateStorageKey(SESSION_STORAGE_INPUT_KEY),
+                prompt,
+            )
             params.delete("prompt")
             const query = params.toString()
             window.history.replaceState(
@@ -409,7 +413,9 @@ export function ChatEngineProvider({
                 `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
             )
         }
-        const savedInput = sessionStorage.getItem(SESSION_STORAGE_INPUT_KEY)
+        const savedInput = sessionStorage.getItem(
+            privateStorageKey(SESSION_STORAGE_INPUT_KEY),
+        )
         if (savedInput) {
             inputRef.current = savedInput
             setInputState(savedInput)
@@ -421,8 +427,15 @@ export function ChatEngineProvider({
     const setInput = useCallback((value: string) => {
         inputRef.current = value
         setInputState(value)
-        if (value) sessionStorage.setItem(SESSION_STORAGE_INPUT_KEY, value)
-        else sessionStorage.removeItem(SESSION_STORAGE_INPUT_KEY)
+        if (value)
+            sessionStorage.setItem(
+                privateStorageKey(SESSION_STORAGE_INPUT_KEY),
+                value,
+            )
+        else
+            sessionStorage.removeItem(
+                privateStorageKey(SESSION_STORAGE_INPUT_KEY),
+            )
     }, [])
 
     const quotaManager = useQuotaManager({
@@ -432,13 +445,18 @@ export function ChatEngineProvider({
     // Session ID for Langfuse tracing (restored from localStorage if available)
     const [langfuseSessionId, setLangfuseSessionId] = useState(() => {
         if (typeof window !== "undefined") {
-            const saved = localStorage.getItem(STORAGE_KEYS.sessionId)
+            const saved = localStorage.getItem(
+                privateStorageKey(STORAGE_KEYS.sessionId),
+            )
             if (saved) return saved
         }
         return newLangfuseSessionId()
     })
     useEffect(() => {
-        localStorage.setItem(STORAGE_KEYS.sessionId, langfuseSessionId)
+        localStorage.setItem(
+            privateStorageKey(STORAGE_KEYS.sessionId),
+            langfuseSessionId,
+        )
     }, [langfuseSessionId])
 
     // Title for a session that is not saved yet (opened file, early rename)

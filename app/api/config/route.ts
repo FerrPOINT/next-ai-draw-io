@@ -5,8 +5,9 @@ import {
     MAX_OUTPUT_TOKENS_LIMIT,
     resolveMaxOutputTokens,
 } from "@/lib/output-token-limit"
+import { withPdlcAccess } from "@/lib/pdlc/api"
 
-export async function GET() {
+async function handleGet() {
     // Read through `env`, so the id is the one the server runs with: a
     // written-out process.env.NEXT_PUBLIC_GA_ID is fixed when the app is
     // built, and the published Docker image is built without one
@@ -29,3 +30,5 @@ export async function GET() {
         usageLog: !!getLangfuseClient(),
     })
 }
+
+export const GET = withPdlcAccess(handleGet)
