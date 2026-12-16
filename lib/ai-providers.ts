@@ -22,6 +22,7 @@ import {
     loadAdminProviders,
 } from "@/lib/admin/providers"
 import { getEnvFallback } from "@/lib/admin/settings"
+import { pdlcAiHubFetch } from "@/lib/pdlc/ai-hub"
 import {
     PROVIDER_NAMES,
     PROVIDERS,
@@ -1082,6 +1083,17 @@ function createModel(
     }
     switch (PROVIDERS[provider].sdk) {
         case "openai": {
+            if (
+                process.env.PDLC_AI_HUB === "1" &&
+                e.keySource === "server" &&
+                e.baseURL &&
+                e.baseURL === process.env.OPENAI_BASE_URL
+            ) {
+                return createOpenAI({
+                    ...opts,
+                    fetch: pdlcAiHubFetch(e.baseURL),
+                }).chat(modelId)
+            }
             const openaiProvider = createOpenAI(opts)
             // A configured base URL is usually a proxy that only has Chat
             // Completions; without one, or with OpenAI's own, the Responses
