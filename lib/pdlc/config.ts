@@ -3,6 +3,7 @@ import { createHash } from "node:crypto"
 const settings = [
     "PDLC_AUTH_ISSUER",
     "PDLC_AUTH_INTERNAL_ORIGIN",
+    "PDLC_ADMIN_INTERNAL_ORIGIN",
     "PDLC_PUBLIC_ORIGIN",
     "PDLC_OIDC_CLIENT_ID",
     "PDLC_SESSION_KEY",
@@ -41,6 +42,11 @@ export function pdlcConfig(env = process.env) {
               true,
           )
         : issuer
+    const adminOrigin = origin(
+        env.PDLC_ADMIN_INTERNAL_ORIGIN,
+        "PDLC_ADMIN_INTERNAL_ORIGIN",
+        true,
+    )
     const clientId = env.PDLC_OIDC_CLIENT_ID
     if (!clientId || !/^[a-zA-Z0-9-]{1,64}$/.test(clientId)) {
         throw new Error("PDLC_OIDC_CLIENT_ID must be a registered client ID")
@@ -78,6 +84,7 @@ export function pdlcConfig(env = process.env) {
     return {
         issuer,
         authOrigin,
+        adminOrigin,
         publicOrigin,
         clientId,
         basePath,

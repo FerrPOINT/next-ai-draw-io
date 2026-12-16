@@ -125,8 +125,8 @@ function StartBar({
 export function Workspace({ pdlc = false }: { pdlc?: boolean }) {
     const hydrate = useSettingsStore((s) => s.hydrate)
     useEffect(() => {
-        hydrate()
-    }, [hydrate])
+        hydrate(pdlc)
+    }, [hydrate, pdlc])
     useEffect(startUsageLog, [])
     useSavedLocale()
 
@@ -435,7 +435,7 @@ function WorkspaceLayout({ pdlc }: { pdlc: boolean }) {
                 }}
             />
 
-            <SettingsDialog />
+            <SettingsDialog pdlc={pdlc} />
             <CompareDialog />
             <SaveDialog
                 open={saveDialogOpen}
