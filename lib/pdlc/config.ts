@@ -47,6 +47,13 @@ export function pdlcConfig(env = process.env) {
         "PDLC_ADMIN_INTERNAL_ORIGIN",
         true,
     )
+    const forgeOrigin = env.PDLC_FORGE_INTERNAL_ORIGIN
+        ? origin(
+              env.PDLC_FORGE_INTERNAL_ORIGIN,
+              "PDLC_FORGE_INTERNAL_ORIGIN",
+              true,
+          )
+        : null
     const clientId = env.PDLC_OIDC_CLIENT_ID
     if (!clientId || !/^[a-zA-Z0-9-]{1,64}$/.test(clientId)) {
         throw new Error("PDLC_OIDC_CLIENT_ID must be a registered client ID")
@@ -85,6 +92,7 @@ export function pdlcConfig(env = process.env) {
         issuer,
         authOrigin,
         adminOrigin,
+        forgeOrigin,
         publicOrigin,
         clientId,
         basePath,
