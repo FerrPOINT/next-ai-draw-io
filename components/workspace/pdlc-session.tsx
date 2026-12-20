@@ -153,7 +153,11 @@ function StudioMark() {
     )
 }
 
-function StudioHeader() {
+function StudioHeader({
+    repositoryAction,
+}: {
+    repositoryAction?: React.ReactNode
+}) {
     const [account, setAccount] = useState<z.infer<typeof accountShape> | null>(
         null,
     )
@@ -210,82 +214,92 @@ function StudioHeader() {
             currentServiceKey="next-ai-draw-io"
             leading={<StudioMark />}
             actions={
-                <DropdownMenu modal={false}>
-                    <form
-                        ref={form}
-                        action={getBasePath() + "/sso/logout"}
-                        method="post"
-                        hidden
-                    />
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Аккаунт"
-                        >
-                            {account?.avatarPng ? (
-                                <span
-                                    role="img"
-                                    aria-label={account.name}
-                                    className="inline-flex h-8 w-8 shrink-0 overflow-hidden rounded-full bg-surface-raised"
-                                >
-                                    {/* biome-ignore lint/performance/noImgElement: Central Auth supplies an inline PNG. */}
-                                    <img
-                                        alt=""
-                                        className="h-full w-full object-cover"
-                                        src={`data:image/png;base64,${account.avatarPng}`}
+                <>
+                    {repositoryAction}
+                    <DropdownMenu modal={false}>
+                        <form
+                            ref={form}
+                            action={getBasePath() + "/sso/logout"}
+                            method="post"
+                            hidden
+                        />
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Аккаунт"
+                            >
+                                {account?.avatarPng ? (
+                                    <span
+                                        role="img"
+                                        aria-label={account.name}
+                                        className="inline-flex h-8 w-8 shrink-0 overflow-hidden rounded-full bg-surface-raised"
+                                    >
+                                        {/* biome-ignore lint/performance/noImgElement: Central Auth supplies an inline PNG. */}
+                                        <img
+                                            alt=""
+                                            className="h-full w-full object-cover"
+                                            src={`data:image/png;base64,${account.avatarPng}`}
+                                        />
+                                    </span>
+                                ) : account ? (
+                                    <UserAvatar
+                                        name={account.name}
+                                        userId={account.id}
+                                        size="md"
                                     />
-                                </span>
-                            ) : account ? (
-                                <UserAvatar
-                                    name={account.name}
-                                    userId={account.id}
-                                    size="md"
-                                />
-                            ) : (
-                                <span
-                                    aria-hidden
-                                    className="h-8 w-8 shrink-0 rounded-full bg-surface-raised"
-                                />
-                            )}
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-56">
-                        {account && (
-                            <div className="break-words px-2 py-1.5">
-                                <div className="text-sm font-medium text-text-primary">
-                                    {account.name}
-                                </div>
-                                {account.name !== account.email && (
-                                    <div className="text-xs text-text-muted">
-                                        {account.email}
-                                    </div>
+                                ) : (
+                                    <span
+                                        aria-hidden
+                                        className="h-8 w-8 shrink-0 rounded-full bg-surface-raised"
+                                    />
                                 )}
-                            </div>
-                        )}
-                        <ThemeMenuItems />
-                        <DropdownMenuItem
-                            onSelect={() => form.current?.requestSubmit()}
-                            className="gap-2"
-                        >
-                            <LogOut className="h-4 w-4" aria-hidden="true" />
-                            Выйти
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                            {account && (
+                                <div className="break-words px-2 py-1.5">
+                                    <div className="text-sm font-medium text-text-primary">
+                                        {account.name}
+                                    </div>
+                                    {account.name !== account.email && (
+                                        <div className="text-xs text-text-muted">
+                                            {account.email}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                            <ThemeMenuItems />
+                            <DropdownMenuItem
+                                onSelect={() => form.current?.requestSubmit()}
+                                className="gap-2"
+                            >
+                                <LogOut
+                                    className="h-4 w-4"
+                                    aria-hidden="true"
+                                />
+                                Выйти
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </>
             }
         />
     )
 }
 
-export function PdlcSession() {
+export function PdlcSession({
+    repositoryAction,
+}: {
+    repositoryAction?: React.ReactNode
+}) {
     return (
         <I18nextProvider i18n={labels}>
             <ThemeProvider>
                 <PlatformServicesProvider
                     catalogUrl={getApiEndpoint("/api/pdlc/catalog")}
                 >
-                    <StudioHeader />
+                    <StudioHeader repositoryAction={repositoryAction} />
                 </PlatformServicesProvider>
             </ThemeProvider>
         </I18nextProvider>

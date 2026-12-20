@@ -19,6 +19,7 @@ import { BrandMark } from "@/components/workspace/brand-mark"
 import { DocsButton } from "@/components/workspace/docs-button"
 import { IconButton } from "@/components/workspace/icon-button"
 import { PdlcSession } from "@/components/workspace/pdlc-session"
+import { RepositoryDiagrams } from "@/components/workspace/repository-diagrams"
 import { useDiagram } from "@/contexts/diagram-context"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { usePanelWidth } from "@/hooks/use-panel-width"
@@ -279,7 +280,15 @@ function WorkspaceLayout({ pdlc }: { pdlc: boolean }) {
             {/* One canvas for both layouts: a new one would reload draw.io
                 and lose its undo history */}
             <div className="absolute inset-0 flex flex-col">
-                {pdlc && <PdlcSession />}
+                {pdlc && (
+                    <PdlcSession
+                        repositoryAction={
+                            <RepositoryDiagrams
+                                openFile={engine.openDiagramFile}
+                            />
+                        }
+                    />
+                )}
                 <div className="relative min-h-0 flex-1">
                     {/* Under the start screen the canvas takes no focus:
                         Tab would go into the hidden draw.io, and keys typed

@@ -215,6 +215,7 @@ export async function verifyAdmission(
         .digest("hex")
     return {
         scope,
+        accessToken,
         expiresAt: exp,
         access,
         account: {
