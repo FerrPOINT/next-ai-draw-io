@@ -28,7 +28,9 @@ vi.mock("@/stores/settings-store", () => ({
 }))
 vi.mock("@/contexts/diagram-context", () => ({ useDiagram: () => editor }))
 vi.mock("@/components/canvas/canvas-stage", () => ({
-    CanvasStage: () => <div data-testid="managed-canvas" />,
+    CanvasStage: ({ readOnly }: { readOnly?: boolean }) => (
+        <div data-testid="managed-canvas" data-read-only={readOnly} />
+    ),
 }))
 vi.mock("@/components/workspace/pdlc-session", () => ({
     PdlcSession: () => null,
@@ -64,6 +66,45 @@ afterEach(() => {
     editor.requestExport.mockReset()
     vi.clearAllMocks()
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+})
+
+it("opens a confirmed snapshot in the native viewer without a proposal action", async () => {
+    const snapshot = {
+        mode: "snapshot" as const,
+        project: "22222222-2222-4222-8222-222222222222",
+        scan: "33333333-3333-4333-8333-333333333333",
+        digest: "c".repeat(64),
+        transfer: "44444444-4444-4444-8444-444444444444",
+    }
+    const inputs = [{ repository_id: source.repository, commit: source.ref }]
+    vi.stubGlobal("opener", window)
+    const post = vi.spyOn(window, "postMessage").mockImplementation(() => {})
+    vi.mocked(readRepository).mockResolvedValue({
+        receipt: { scan_id: snapshot.scan, content_sha256: snapshot.digest },
+        inputs,
+    })
+    render(<ManagedDiagramWorkspace source={snapshot} />)
+    await waitFor(() => expect(post).toHaveBeenCalled())
+    fireEvent(
+        window,
+        new MessageEvent("message", {
+            origin: window.location.origin,
+            source: window,
+            data: {
+                type: "pdlc-diagrams-snapshot",
+                transfer: snapshot.transfer,
+                reference: { ...snapshot, inputs },
+                document: sourceDocument.content,
+                title: "C1 · Контекст системы",
+            },
+        }),
+    )
+    const canvas = await screen.findByTestId("managed-canvas")
+    expect(canvas.getAttribute("data-read-only")).toBe("true")
+    expect(
+        screen.queryByRole("button", { name: "Предложить изменение" }),
+    ).toBeNull()
 })
 
 describe("managed repository diagram", () => {
@@ -85,7 +126,11 @@ describe("managed repository diagram", () => {
             .mockResolvedValueOnce(sourceDocument)
             .mockRejectedValueOnce(new RepositoryApiError(403))
         render(<ManagedDiagramWorkspace source={source} />)
-        expect(await screen.findByTestId("managed-canvas")).toBeTruthy()
+        expect(
+            (await screen.findByTestId("managed-canvas")).getAttribute(
+                "data-read-only",
+            ),
+        ).toBe("false")
         expect(readRepository).toHaveBeenCalledWith(
             {
                 action: "file",

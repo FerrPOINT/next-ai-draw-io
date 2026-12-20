@@ -86,6 +86,18 @@ describe("shell feedback issue", () => {
 })
 
 describe("shell draw.io URL", () => {
+    it("uses the native viewer for a confirmed snapshot", () => {
+        const viewer = new URL(
+            getDrawioSrc({ editorUrl: "/drawio/index.html" }, false, true),
+        )
+        const editor = new URL(
+            getDrawioSrc({ editorUrl: "/drawio/index.html" }, false),
+        )
+        expect(viewer.searchParams.get("chrome")).toBe("0")
+        expect(viewer.searchParams.get("embed")).toBe("1")
+        expect(editor.searchParams.has("chrome")).toBe(false)
+    })
+
     it("offers draw.io's theme menu unless a theme is fixed", () => {
         // Embedded draw.io shows Extras > Theme only with themes=1 and no ui
         const free = new URL(

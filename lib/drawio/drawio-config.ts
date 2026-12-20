@@ -43,7 +43,11 @@ export function webDrawioSource(lang: Locale): DrawioSource {
 }
 
 /** URL of the draw.io editor iframe */
-export function getDrawioSrc(source: DrawioSource, dark: boolean): string {
+export function getDrawioSrc(
+    source: DrawioSource,
+    dark: boolean,
+    readOnly = false,
+): string {
     const url = new URL(source.editorUrl, window.location.href)
     const params: Record<string, string> = {
         embed: "1",
@@ -66,6 +70,7 @@ export function getDrawioSrc(source: DrawioSource, dark: boolean): string {
     })
     if (source.lang) params.lang = source.lang
     if (source.offline) params.offline = "1"
+    if (readOnly) params.chrome = "0"
     for (const [key, value] of Object.entries(params)) {
         url.searchParams.set(key, value)
     }
