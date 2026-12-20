@@ -77,13 +77,23 @@ const nodeStyle: Record<Node["kind"], string> = {
 }
 
 function edge(relationship: Relationship, index: number) {
+    const words = relationship.description.split(/\s+/)
+    const lines: string[] = []
+    for (const word of words) {
+        const last = lines.at(-1)
+        if (last && last.length + word.length + 1 <= 27) {
+            lines[lines.length - 1] = `${last} ${word}`
+        } else {
+            lines.push(word)
+        }
+    }
     const label = [
-        relationship.description,
+        ...lines,
         relationship.protocol && `[${relationship.protocol}]`,
     ]
         .filter(Boolean)
         .join("\n")
-    return `<mxCell id="edge-${index}" value="${escapeXml(label)}" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=0;endArrow=block;endFill=1;strokeColor=#64748b;fontColor=#475569;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="${escapeXml("node-" + relationship.from)}" target="${escapeXml("node-" + relationship.to)}"><mxGeometry relative="1" as="geometry"/></mxCell>`
+    return `<mxCell id="edge-${index}" value="${escapeXml(label)}" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=0;endArrow=block;endFill=1;strokeColor=#64748b;fontColor=#475569;fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="${escapeXml("node-" + relationship.from)}" target="${escapeXml("node-" + relationship.to)}"><mxGeometry relative="1" as="geometry"/></mxCell>`
 }
 
 function drawNode(node: Node, x: number, y: number) {
@@ -167,26 +177,59 @@ export function c4ToDrawio(json: string) {
         ...sides,
         ...Array.from(contextRelations.values()).map(edge),
     ])
-    const rows = Math.max(1, Math.ceil(containers.length / 2))
+    // Place callers above their dependencies, with stores in a separate row.
+    // Strongly connected components still have a deterministic placement.
+    const remaining = containers.filter((node) => node.kind === "container")
+    const layers: Node[][] = []
+    const placed = new Set<string>()
+    while (placed.size < remaining.length) {
+        const unplaced = remaining.filter((node) => !placed.has(node.id))
+        const layer = unplaced.filter(
+            (node) =>
+                !data.relationships.some(
+                    (relation) =>
+                        relation.to === node.id &&
+                        unplaced.some((source) => source.id === relation.from),
+                ),
+        )
+        const next = layer.length ? layer : unplaced.slice(0, 1)
+        layers.push(next)
+        for (const node of next) placed.add(node.id)
+    }
+    const stores = containers.filter((node) => node.kind === "store")
+    if (stores.length) layers.push(stores)
+    const columns = Math.max(1, ...layers.map((layer) => layer.length))
+    const width = Math.max(710, columns * 250 + (columns - 1) * 190 + 100)
+    const height = Math.max(
+        240,
+        layers.length * 116 + (layers.length - 1) * 170 + 120,
+    )
+    const middleY = 100 + height / 2 - 58
+    const c2Sides = [
+        ...people.map((node, index) => drawNode(node, 40, 155 + index * 190)),
+        ...external.map((node, index) =>
+            drawNode(node, 390 + width + 140, middleY + index * 190),
+        ),
+    ]
     const c2 = page("containers", "C2 · Контейнеры", [
         title("Контейнеры"),
         vertex(
             "boundary",
             data.system.name,
             "rounded=1;whiteSpace=wrap;html=0;verticalAlign=top;align=left;spacing=15;fontSize=15;fontStyle=1;dashed=1;strokeColor=#94a3b8;fillColor=none;",
-            340,
+            390,
             100,
-            710,
-            rows * 190 + 50,
+            width,
+            height,
         ),
-        ...sides,
-        ...containers.map((node, index) =>
-            drawNode(
-                node,
-                390 + (index % 2) * 320,
-                155 + Math.floor(index / 2) * 190,
-            ),
-        ),
+        ...c2Sides,
+        ...layers.flatMap((layer, row) => {
+            const span = layer.length * 250 + (layer.length - 1) * 190
+            const start = 390 + (width - span) / 2
+            return layer.map((node, column) =>
+                drawNode(node, start + column * 440, 155 + row * 286),
+            )
+        }),
         ...data.relationships.map(edge),
     ])
     return `<mxfile host="PDLC Diagrams" compressed="false">${c1}${c2}</mxfile>`
