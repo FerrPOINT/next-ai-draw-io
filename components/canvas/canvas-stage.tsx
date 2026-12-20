@@ -39,6 +39,7 @@ export function CanvasStage({
     hideOverlays = false,
     overlay,
     drawioSource,
+    readOnly = false,
     waitForSavedLocale = false,
 }: {
     className?: string
@@ -50,6 +51,8 @@ export function CanvasStage({
     /** Where the editor comes from; none: the web app's own copy (the MCP
      * shell passes what its server configured) */
     drawioSource?: DrawioSource
+    /** Display confirmed diagrams with the native draw.io viewer. */
+    readOnly?: boolean
     /** Web app: the page is about to switch to the language picked last
      * time (useSavedLocale in the workspace); do not load draw.io in the
      * URL's language meanwhile */
@@ -91,8 +94,10 @@ export function CanvasStage({
         // The theme class is set before the page renders; the settings store
         // may not have read it yet
         const dark = document.documentElement.classList.contains("dark")
-        setSrc(getDrawioSrc(drawioSource ?? webDrawioSource(lang), dark))
-    }, [lang])
+        setSrc(
+            getDrawioSrc(drawioSource ?? webDrawioSource(lang), dark, readOnly),
+        )
+    }, [lang, readOnly])
 
     // A new iframe starts over: draw.io reports load and access again
     useEffect(() => {
@@ -107,8 +112,14 @@ export function CanvasStage({
         if (editorAccess !== false || !src) return
         const startedDark = new URL(src).searchParams.get("dark") === "1"
         if (startedDark === isDark) return
-        setSrc(getDrawioSrc(drawioSource ?? webDrawioSource(lang), isDark))
-    }, [isDark, editorAccess, lang, src])
+        setSrc(
+            getDrawioSrc(
+                drawioSource ?? webDrawioSource(lang),
+                isDark,
+                readOnly,
+            ),
+        )
+    }, [isDark, editorAccess, lang, src, readOnly])
 
     useEffect(() => {
         const stage = stageRef.current

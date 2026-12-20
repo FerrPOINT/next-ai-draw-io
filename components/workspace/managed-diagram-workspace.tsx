@@ -327,6 +327,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
     useEffect(() => {
         const warn = (event: BeforeUnloadEvent) => {
             if (
+                source.mode === "repository" &&
                 loadedRef.current &&
                 (pendingProposal.current ||
                     diagramRef.current.chartXMLRef?.current !==
@@ -338,7 +339,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
         }
         window.addEventListener("beforeunload", warn)
         return () => window.removeEventListener("beforeunload", warn)
-    }, [])
+    }, [source.mode])
 
     const saveProposal = async () => {
         if (
@@ -510,7 +511,11 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
             )}
             <div className="relative min-h-0 flex-1">
                 {authorized ? (
-                    <CanvasStage className="inset-0" hideOverlays />
+                    <CanvasStage
+                        className="inset-0"
+                        hideOverlays
+                        readOnly={source.mode === "snapshot"}
+                    />
                 ) : (
                     <div className="absolute inset-0 grid place-items-center p-8 text-center">
                         <div className="space-y-3">
