@@ -38,6 +38,7 @@ export function RepositoryDiagrams() {
     const [branch, setBranch] = useState("")
     const [files, setFiles] = useState<Diagram[]>([])
     const [path, setPath] = useState("")
+    const [filename, setFilename] = useState("")
     const [error, setError] = useState("")
     const [filesLoaded, setFilesLoaded] = useState(false)
     const revision = refs.find((ref) => ref.name === branch)?.sha ?? ""
@@ -77,6 +78,7 @@ export function RepositoryDiagrams() {
     useEffect(() => {
         setFiles([])
         setPath("")
+        setFilename("")
         setFilesLoaded(false)
         if (!open || !repository || !revision) return
         const controller = new AbortController()
@@ -97,9 +99,16 @@ export function RepositoryDiagrams() {
         return () => controller.abort()
     }, [open, repository, revision])
 
+    const creating = path === "new"
+    const selectedPath = creating
+        ? /^[a-zA-Z0-9_.-]+\.drawio$/.test(filename) &&
+          !files.some((file) => file.name === filename)
+            ? `docs/architecture/${filename}`
+            : ""
+        : path
     const destination =
-        path && revision && branch
-            ? `${getBasePath()}/managed?${new URLSearchParams({ mode: "repository", repository, branch, ref: revision, path })}`
+        selectedPath && revision && branch
+            ? `${getBasePath()}/managed?${new URLSearchParams({ mode: "repository", repository, branch, ref: revision, path: selectedPath, ...(creating ? { new: "1" } : {}) })}`
             : null
     const selectClass =
         "w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
@@ -166,22 +175,36 @@ export function RepositoryDiagrams() {
                                     {file.name}
                                 </option>
                             ))}
+                            <option value="new">Новая диаграмма…</option>
                         </select>
                     </label>
+                    {creating && (
+                        <label className="block space-y-1 text-sm font-medium">
+                            Имя файла
+                            <input
+                                className={selectClass}
+                                value={filename}
+                                onChange={(event) =>
+                                    setFilename(event.target.value)
+                                }
+                                placeholder="architecture.drawio"
+                            />
+                        </label>
+                    )}
                     {revision && filesLoaded && !files.length && (
                         <p className="text-sm text-muted-foreground">
                             В docs/architecture этой версии пока нет нативных
                             схем.
                         </p>
                     )}
-                    {path && (
+                    {selectedPath && (
                         <p className="break-all text-xs text-muted-foreground">
                             {
                                 repositories.find(
                                     (item) => item.id === repository,
                                 )?.name
                             }
-                            /{path} · {revision.slice(0, 12)}
+                            /{selectedPath} · {revision.slice(0, 12)}
                         </p>
                     )}
                     {error && (

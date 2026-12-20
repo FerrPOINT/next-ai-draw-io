@@ -7,9 +7,13 @@ import { PdlcSession } from "@/components/workspace/pdlc-session"
 import { RepositoryDiagrams } from "@/components/workspace/repository-diagrams"
 import { useDiagram } from "@/contexts/diagram-context"
 import { readDiagramDocument } from "@/lib/drawio/diagram-file"
+import { EMPTY_DRAWIO_DOCUMENT } from "@/lib/drawio/drawio-config"
 import {
+    type ProposalInput,
+    type ProposalReceipt,
     RepositoryApiError,
     readRepository,
+    saveRepositoryProposal,
 } from "@/lib/pdlc/repository-client"
 import { useSettingsStore } from "@/stores/settings-store"
 
@@ -19,6 +23,7 @@ type RepositorySource = {
     branch: string
     ref: string
     path: string
+    new?: "1"
 }
 type SnapshotSource = {
     mode: "snapshot"
@@ -29,8 +34,8 @@ type SnapshotSource = {
 }
 type Source = RepositorySource | SnapshotSource
 type RepositoryDocument = {
-    content: string
-    sha: string
+    content: string | null
+    sha: string | null
     repository: string
     name: string
 }
@@ -40,7 +45,7 @@ type SnapshotReceipt = {
 }
 type Loaded = {
     title: string
-    blob?: string
+    blob?: string | null
     inputs?: SnapshotReceipt["inputs"]
 }
 
@@ -78,6 +83,12 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
     const [error, setError] = useState("")
     const [authorized, setAuthorized] = useState(false)
     const [retry, setRetry] = useState(0)
+    const [saving, setSaving] = useState(false)
+    const [saveError, setSaveError] = useState("")
+    const [receipt, setReceipt] = useState<ProposalReceipt | null>(null)
+    const pendingProposal = useRef<ProposalInput | null>(null)
+    const submittedDraft = useRef("")
+    const baseline = useRef("")
     const loadedRef = useRef<Loaded | null>(null)
     const request = useRef<{
         controller: AbortController
@@ -92,6 +103,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                     repository: source.repository,
                     ref: source.ref,
                     path: source.path,
+                    ...(source.new ? { new: source.new } : {}),
                 },
                 signal,
             )
@@ -110,6 +122,10 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
         setAuthorized(false)
         loadedRef.current = null
         setLoaded(null)
+        pendingProposal.current = null
+        setReceipt(null)
+        setSaveError("")
+        baseline.current = ""
         diagramRef.current.clearDiagram()
         setError(message)
     }
@@ -122,6 +138,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
             )
         if (diagramRef.current.loadDiagram(xml, true))
             throw new Error("Не удалось загрузить документ")
+        baseline.current = diagramRef.current.chartXMLRef?.current ?? xml
         loadedRef.current = metadata
         setLoaded(metadata)
         setAuthorized(true)
@@ -140,7 +157,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                 const result = await readSource(signal)
                 if (signal.aborted) return
                 if (source.mode === "repository" && "content" in result) {
-                    display(result.content, {
+                    display(result.content ?? EMPTY_DRAWIO_DOCUMENT, {
                         title: `${result.name}/${source.path.split("/").at(-1)}`,
                         blob: result.sha,
                     })
@@ -281,9 +298,8 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
     const confirmRef = useRef(confirmAccess)
     confirmRef.current = confirmAccess
     useEffect(() => {
-        if (!authorized) return
         const check = () => {
-            if (document.visibilityState === "visible")
+            if (document.visibilityState === "visible" && loadedRef.current)
                 void confirmRef.current()
         }
         const timer = window.setInterval(check, 30_000)
@@ -294,7 +310,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
             window.removeEventListener("focus", check)
             document.removeEventListener("visibilitychange", check)
         }
-    }, [authorized])
+    }, [])
 
     const exportDocument = async () => {
         if (await confirmAccess())
@@ -305,6 +321,89 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                     ?.replace(/\.drawio$/, "") ?? "diagram",
                 "drawio",
             )
+    }
+
+    useEffect(() => {
+        const warn = (event: BeforeUnloadEvent) => {
+            if (
+                loadedRef.current &&
+                (pendingProposal.current ||
+                    diagramRef.current.chartXMLRef?.current !==
+                        baseline.current)
+            ) {
+                event.preventDefault()
+                event.returnValue = ""
+            }
+        }
+        window.addEventListener("beforeunload", warn)
+        return () => window.removeEventListener("beforeunload", warn)
+    }, [])
+
+    const saveProposal = async () => {
+        if (source.mode !== "repository" || saving || receipt || !authorized)
+            return
+        const original = loadedRef.current
+        if (!original || original.blob === undefined) return
+        setSaving(true)
+        setSaveError("")
+        try {
+            if (!(await confirmAccess())) return
+            if (!pendingProposal.current) {
+                submittedDraft.current = diagramRef.current.chartXMLRef.current
+                const exported = await diagram.requestExport(
+                    { format: "xml" },
+                    30000,
+                )
+                const content =
+                    exported?.xml && readDiagramDocument(exported.xml)
+                if (!content)
+                    throw new Error("Не удалось получить документ из редактора")
+                if (!(await confirmAccess())) return
+                pendingProposal.current = {
+                    repository: source.repository,
+                    operation_id: crypto.randomUUID(),
+                    branch: source.branch,
+                    base: source.ref,
+                    path: source.path,
+                    expected_blob: original.blob,
+                    content,
+                }
+            }
+            const result = await saveRepositoryProposal(pendingProposal.current)
+            if (!loadedRef.current) return
+            pendingProposal.current = null
+            baseline.current = submittedDraft.current
+            setReceipt(result)
+        } catch (error) {
+            if (error instanceof RepositoryApiError) {
+                if ([401, 403, 404].includes(error.status)) {
+                    pendingProposal.current = null
+                    if (await confirmAccess())
+                        setSaveError("Нет права записи в этот репозиторий")
+                    return
+                }
+                if ([400, 409, 422].includes(error.status)) {
+                    pendingProposal.current = null
+                    setSaveError(
+                        error.status === 409
+                            ? "Forge отклонил изменение. Проверьте актуальную ветку и исходный файл."
+                            : "Forge отклонил документ.",
+                    )
+                    return
+                }
+                setSaveError(
+                    "Результат сохранения не подтверждён. Повторите ту же операцию.",
+                )
+            } else {
+                setSaveError(
+                    error instanceof Error
+                        ? error.message
+                        : "Сохранение недоступно",
+                )
+            }
+        } finally {
+            setSaving(false)
+        }
     }
 
     return (
@@ -322,6 +421,21 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                     </p>
                 </div>
                 <div className="flex gap-2">
+                    {source.mode === "repository" && !receipt && (
+                        <Button
+                            size="sm"
+                            disabled={
+                                !authorized || !diagram.isDrawioReady || saving
+                            }
+                            onClick={saveProposal}
+                        >
+                            {saving
+                                ? "Сохраняем…"
+                                : pendingProposal.current
+                                  ? "Повторить сохранение"
+                                  : "Предложить изменение"}
+                        </Button>
+                    )}
                     <Button
                         variant="outline"
                         size="sm"
@@ -332,6 +446,33 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                     </Button>
                 </div>
             </div>
+            {authorized && (saveError || receipt) && (
+                <div className="shrink-0 border-b border-border bg-card px-4 py-2 text-sm">
+                    {saveError && (
+                        <p role="alert" className="text-destructive">
+                            {saveError}
+                        </p>
+                    )}
+                    {receipt && (
+                        <div role="status" className="space-y-1">
+                            <p>
+                                Предложение сохранено в Forge. Ветка{" "}
+                                {receipt.branch} · {receipt.commit.slice(0, 12)}
+                            </p>
+                            {receipt.forge_url && (
+                                <a
+                                    className="underline"
+                                    href={receipt.forge_url}
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    Открыть в Forge и создать PR
+                                </a>
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
             <div className="relative min-h-0 flex-1">
                 {authorized ? (
                     <CanvasStage className="inset-0" hideOverlays />

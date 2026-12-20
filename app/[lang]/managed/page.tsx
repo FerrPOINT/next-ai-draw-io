@@ -12,6 +12,7 @@ const sourceSchema = z.discriminatedUnion("mode", [
         branch: z.string().min(1),
         ref: z.string().regex(/^[a-f0-9]{40}$/),
         path: z.string().regex(/^docs\/architecture\/[a-zA-Z0-9_.-]+\.drawio$/),
+        new: z.literal("1").optional(),
     }),
     z.object({
         mode: z.literal("snapshot"),

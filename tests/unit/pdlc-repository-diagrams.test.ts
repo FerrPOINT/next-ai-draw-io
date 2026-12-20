@@ -10,7 +10,7 @@ vi.mock("@/lib/pdlc/api", () => ({
             }),
 }))
 
-import { GET } from "@/app/api/pdlc/repository-diagrams/route"
+import { GET, POST } from "@/app/api/pdlc/repository-diagrams/route"
 
 const repository = "11111111-1111-4111-8111-111111111111"
 const project = "22222222-2222-4222-8222-222222222222"
@@ -75,6 +75,7 @@ describe("repository diagram source requests", () => {
                 vi
                     .fn()
                     .mockResolvedValueOnce(Response.json(catalog))
+                    .mockResolvedValueOnce(new Response(null, { status }))
                     .mockResolvedValueOnce(new Response(null, { status })),
             )
             const result = await GET(
@@ -128,5 +129,67 @@ describe("repository diagram source requests", () => {
         )
         expect(response.status).toBe(400)
         expect(upstream).not.toHaveBeenCalled()
+    })
+
+    it("opens a new file only after confirming the original revision", async () => {
+        const upstream = vi
+            .fn()
+            .mockResolvedValueOnce(Response.json(catalog))
+            .mockResolvedValueOnce(new Response(null, { status: 404 }))
+            .mockResolvedValueOnce(Response.json({ items: [], total: 0 }))
+        vi.stubGlobal("fetch", upstream)
+        const result = await GET(
+            request({
+                action: "file",
+                repository,
+                ref: commit,
+                path: file,
+                new: "1",
+            }),
+        )
+        expect(result.status).toBe(200)
+        expect(await result.json()).toMatchObject({
+            repository,
+            sha: null,
+            content: null,
+        })
+        expect(String(upstream.mock.calls[2][0])).toContain(
+            `tree?ref=${commit}`,
+        )
+    })
+
+    it("forwards a proposal with the user token and returns the owner conflict", async () => {
+        const input = {
+            repository,
+            operation_id: scan,
+            branch: "main",
+            base: commit,
+            path: file,
+            expected_blob: "d".repeat(40),
+            content:
+                "<mxfile><diagram><mxGraphModel><root/></mxGraphModel></diagram></mxfile>",
+        }
+        const upstream = vi
+            .fn()
+            .mockResolvedValueOnce(new Response(null, { status: 409 }))
+        vi.stubGlobal("fetch", upstream)
+        const response = await POST(
+            new Request(
+                "https://studio.example.test/api/pdlc/repository-diagrams",
+                { method: "POST", body: JSON.stringify(input) },
+            ),
+        )
+        expect(response.status).toBe(409)
+        expect(String(upstream.mock.calls[0][0])).toContain(
+            `/catalog/repositories/${repository}/diagram-proposals`,
+        )
+        expect(upstream.mock.calls[0][1].headers.Authorization).toBe(
+            "Bearer fixture-user-token",
+        )
+        expect(JSON.parse(upstream.mock.calls[0][1].body)).toMatchObject({
+            operation_id: scan,
+            base: commit,
+            expected_blob: input.expected_blob,
+        })
     })
 })
