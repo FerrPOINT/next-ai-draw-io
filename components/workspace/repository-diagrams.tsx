@@ -11,60 +11,46 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog"
-import { getApiEndpoint } from "@/lib/base-path"
-import { apiFetch } from "@/lib/pdlc/browser"
-import { c4ToDrawio } from "@/lib/pdlc/c4-diagram"
+import { getBasePath } from "@/lib/base-path"
+import { readRepository } from "@/lib/pdlc/repository-client"
 
 type Ref = { name: string; sha: string }
 type Diagram = { name: string; path: string }
-
-async function request<T>(
-    query: Record<string, string>,
-    signal?: AbortSignal,
-): Promise<T> {
-    const response = await apiFetch(
-        getApiEndpoint("/api/pdlc/repository-diagrams") +
-            "?" +
-            new URLSearchParams(query),
-        { signal, cache: "no-store" },
-    )
-    if (!response.ok) throw new Error(`Forge: HTTP ${response.status}`)
-    return response.json()
-}
+type Repository = { id: string; name: string }
 
 async function list<T>(query: Record<string, string>, signal: AbortSignal) {
     const items: T[] = []
     for (let offset = 0; ; offset += 100) {
-        const result = await request<{ items: T[]; total: number }>(
+        const page = await readRepository<{ items: T[]; total: number }>(
             { ...query, offset: String(offset) },
             signal,
         )
-        items.push(...result.items)
-        if (offset + 100 >= result.total) return items
+        items.push(...page.items)
+        if (offset + 100 >= page.total) return items
     }
 }
 
-export function RepositoryDiagrams({
-    openFile,
-}: {
-    openFile: (file: File) => Promise<void>
-}) {
+export function RepositoryDiagrams() {
     const [open, setOpen] = useState(false)
-    const [repositories, setRepositories] = useState<string[]>([])
+    const [repositories, setRepositories] = useState<Repository[]>([])
     const [repository, setRepository] = useState("")
     const [refs, setRefs] = useState<Ref[]>([])
-    const [revision, setRevision] = useState("")
+    const [branch, setBranch] = useState("")
     const [files, setFiles] = useState<Diagram[]>([])
     const [path, setPath] = useState("")
+    const [filename, setFilename] = useState("")
     const [error, setError] = useState("")
-    const [busy, setBusy] = useState(false)
+    const [filesLoaded, setFilesLoaded] = useState(false)
+    const revision = refs.find((ref) => ref.name === branch)?.sha ?? ""
 
     useEffect(() => {
         if (!open) return
         const controller = new AbortController()
         setError("")
-        list<string>({ action: "repositories" }, controller.signal)
-            .then(setRepositories)
+        list<Repository>({ action: "repositories" }, controller.signal)
+            .then((result) => {
+                if (!controller.signal.aborted) setRepositories(result)
+            })
             .catch((error) => {
                 if (!controller.signal.aborted) setError(error.message)
             })
@@ -73,14 +59,16 @@ export function RepositoryDiagrams({
 
     useEffect(() => {
         setRefs([])
-        setRevision("")
+        setBranch("")
         setFiles([])
         setPath("")
         if (!open || !repository) return
         const controller = new AbortController()
         setError("")
         list<Ref>({ action: "refs", repository }, controller.signal)
-            .then(setRefs)
+            .then((result) => {
+                if (!controller.signal.aborted) setRefs(result)
+            })
             .catch((error) => {
                 if (!controller.signal.aborted) setError(error.message)
             })
@@ -90,6 +78,8 @@ export function RepositoryDiagrams({
     useEffect(() => {
         setFiles([])
         setPath("")
+        setFilename("")
+        setFilesLoaded(false)
         if (!open || !repository || !revision) return
         const controller = new AbortController()
         setError("")
@@ -97,47 +87,29 @@ export function RepositoryDiagrams({
             { action: "files", repository, ref: revision },
             controller.signal,
         )
-            .then(setFiles)
+            .then((result) => {
+                if (!controller.signal.aborted) {
+                    setFiles(result)
+                    setFilesLoaded(true)
+                }
+            })
             .catch((error) => {
                 if (!controller.signal.aborted) setError(error.message)
             })
         return () => controller.abort()
     }, [open, repository, revision])
 
-    async function load() {
-        setBusy(true)
-        setError("")
-        try {
-            const result = await request<{ content: string; sha: string }>({
-                action: "file",
-                repository,
-                ref: revision,
-                path,
-            })
-            const isC4 = path.endsWith("/c4.json")
-            const xml = isC4 ? c4ToDrawio(result.content) : result.content
-            const name = isC4
-                ? `${repository.split("/").at(-1)} C4 · ${revision.slice(0, 8)}.drawio`
-                : `${path
-                      .split("/")
-                      .at(-1)
-                      ?.replace(
-                          /\.drawio$/,
-                          "",
-                      )} · ${revision.slice(0, 8)}.drawio`
-            await openFile(new File([xml], name, { type: "application/xml" }))
-            setOpen(false)
-        } catch (error) {
-            setError(
-                error instanceof Error
-                    ? error.message
-                    : "Не удалось открыть диаграмму",
-            )
-        } finally {
-            setBusy(false)
-        }
-    }
-
+    const creating = path === "new"
+    const selectedPath = creating
+        ? /^[a-zA-Z0-9_.-]+\.drawio$/.test(filename) &&
+          !files.some((file) => file.name === filename)
+            ? `docs/architecture/${filename}`
+            : ""
+        : path
+    const destination =
+        selectedPath && revision && branch
+            ? `${getBasePath()}/managed?${new URLSearchParams({ mode: "repository", repository, branch, ref: revision, path: selectedPath, ...(creating ? { new: "1" } : {}) })}`
+            : null
     const selectClass =
         "w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
     return (
@@ -151,8 +123,8 @@ export function RepositoryDiagrams({
                 <DialogHeader>
                     <DialogTitle>Диаграммы из Forge</DialogTitle>
                     <DialogDescription>
-                        Откройте сохранённую архитектурную модель или файл
-                        draw.io из выбранной версии репозитория.
+                        Откройте файл draw.io из выбранной версии репозитория.
+                        Снимки C1–C4 открываются из отчёта архитектуры Forge.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
@@ -166,8 +138,10 @@ export function RepositoryDiagrams({
                             }
                         >
                             <option value="">Выберите репозиторий</option>
-                            {repositories.map((name) => (
-                                <option key={name}>{name}</option>
+                            {repositories.map(({ id, name }) => (
+                                <option key={id} value={id}>
+                                    {name}
+                                </option>
                             ))}
                         </select>
                     </label>
@@ -176,14 +150,12 @@ export function RepositoryDiagrams({
                         <select
                             className={selectClass}
                             disabled={!repository}
-                            value={revision}
-                            onChange={(event) =>
-                                setRevision(event.target.value)
-                            }
+                            value={branch}
+                            onChange={(event) => setBranch(event.target.value)}
                         >
                             <option value="">Выберите ветку</option>
                             {refs.map((ref) => (
-                                <option key={ref.name} value={ref.sha}>
+                                <option key={ref.name} value={ref.name}>
                                     {ref.name} · {ref.sha.slice(0, 8)}
                                 </option>
                             ))}
@@ -203,23 +175,36 @@ export function RepositoryDiagrams({
                                     {file.name}
                                 </option>
                             ))}
+                            <option value="new">Новая диаграмма…</option>
                         </select>
                     </label>
-                    {revision && !files.length && (
+                    {creating && (
+                        <label className="block space-y-1 text-sm font-medium">
+                            Имя файла
+                            <input
+                                className={selectClass}
+                                value={filename}
+                                onChange={(event) =>
+                                    setFilename(event.target.value)
+                                }
+                                placeholder="architecture.drawio"
+                            />
+                        </label>
+                    )}
+                    {revision && filesLoaded && !files.length && (
                         <p className="text-sm text-muted-foreground">
-                            В docs/architecture этой версии пока нет доступных
-                            диаграмм.
+                            В docs/architecture этой версии пока нет нативных
+                            схем.
                         </p>
                     )}
-                    {path && (
+                    {selectedPath && (
                         <p className="break-all text-xs text-muted-foreground">
-                            {repository}/{path} · {revision.slice(0, 12)}
-                        </p>
-                    )}
-                    {path.endsWith("/c4.json") && (
-                        <p className="text-xs text-muted-foreground">
-                            C1 и C2 строятся из декларации. Исходная модель
-                            остаётся в Git.
+                            {
+                                repositories.find(
+                                    (item) => item.id === repository,
+                                )?.name
+                            }
+                            /{selectedPath} · {revision.slice(0, 12)}
                         </p>
                     )}
                     {error && (
@@ -227,13 +212,22 @@ export function RepositoryDiagrams({
                             {error}
                         </p>
                     )}
-                    <Button
-                        className="w-full"
-                        disabled={!path || busy}
-                        onClick={load}
-                    >
-                        {busy ? "Открываем…" : "Открыть в Diagrams"}
-                    </Button>
+                    {destination ? (
+                        <Button asChild className="w-full">
+                            <a
+                                href={destination}
+                                target="_blank"
+                                rel="noopener"
+                                onClick={() => setOpen(false)}
+                            >
+                                Открыть в Diagrams
+                            </a>
+                        </Button>
+                    ) : (
+                        <Button disabled className="w-full">
+                            Открыть в Diagrams
+                        </Button>
+                    )}
                 </div>
             </DialogContent>
         </Dialog>

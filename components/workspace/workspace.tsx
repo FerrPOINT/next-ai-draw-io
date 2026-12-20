@@ -281,13 +281,7 @@ function WorkspaceLayout({ pdlc }: { pdlc: boolean }) {
                 and lose its undo history */}
             <div className="absolute inset-0 flex flex-col">
                 {pdlc && (
-                    <PdlcSession
-                        repositoryAction={
-                            <RepositoryDiagrams
-                                openFile={engine.openDiagramFile}
-                            />
-                        }
-                    />
+                    <PdlcSession repositoryAction={<RepositoryDiagrams />} />
                 )}
                 <div className="relative min-h-0 flex-1">
                     {/* Under the start screen the canvas takes no focus:
