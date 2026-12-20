@@ -5,7 +5,11 @@ vi.mock("@/lib/pdlc/api", () => ({
         (handler: (request: Request, context: unknown) => Promise<Response>) =>
         (request: Request) =>
             handler(request, {
-                config: { forgeOrigin: "https://forge.example.test" },
+                config: {
+                    forgeOrigin: "https://forge.example.test",
+                    adminOrigin: "https://admin.example.test",
+                    publicOrigin: "https://studio.example.test",
+                },
                 admission: { accessToken: "fixture-user-token" },
             }),
 }))
@@ -158,6 +162,47 @@ describe("repository diagram source requests", () => {
         )
     })
 
+    it.each([
+        { binary: true, truncated: false, content: "" },
+        { binary: false, truncated: true, content: "<mxfile" },
+        { binary: false, truncated: false, content: null },
+    ])(
+        "rejects incomplete or binary diagram files ($binary, $truncated)",
+        async (fileData) => {
+            vi.stubGlobal(
+                "fetch",
+                vi
+                    .fn()
+                    .mockResolvedValueOnce(Response.json(catalog))
+                    .mockResolvedValueOnce(
+                        Response.json({ ...fileData, sha: commit }),
+                    ),
+            )
+            const result = await GET(
+                request({
+                    action: "file",
+                    repository,
+                    ref: commit,
+                    path: file,
+                }),
+            )
+            expect(result.status).toBe(422)
+        },
+    )
+    it("keeps a missing existing file unavailable", async () => {
+        vi.stubGlobal(
+            "fetch",
+            vi
+                .fn()
+                .mockResolvedValueOnce(Response.json(catalog))
+                .mockResolvedValueOnce(new Response(null, { status: 404 })),
+        )
+        const result = await GET(
+            request({ action: "file", repository, ref: commit, path: file }),
+        )
+        expect(result.status).toBe(404)
+    })
+
     it("forwards a proposal with the user token and returns the owner conflict", async () => {
         const input = {
             repository,
@@ -190,6 +235,72 @@ describe("repository diagram source requests", () => {
             operation_id: scan,
             base: commit,
             expected_blob: input.expected_blob,
+        })
+    })
+
+    it("reports a Forge commit without claiming upstream publication when sync is disabled", async () => {
+        const branch = "diagrams/actor/operation"
+        const upstream = vi
+            .fn()
+            .mockResolvedValueOnce(
+                Response.json({
+                    repository,
+                    branch,
+                    target: "main",
+                    commit,
+                    blob: "d".repeat(40),
+                }),
+            )
+            .mockResolvedValueOnce(
+                Response.json({
+                    services: [
+                        {
+                            key: "ci-cd",
+                            ui_url: "https://studio.example.test/forge/",
+                        },
+                    ],
+                }),
+            )
+            .mockResolvedValueOnce(
+                Response.json({
+                    worker_enabled: false,
+                    has_credential: false,
+                    paused_reason: null,
+                    settings: {
+                        provider: "github",
+                        instance_url: "https://github.com",
+                        repository_path: "FerrPOINT/services-base",
+                        direction: "disabled",
+                    },
+                }),
+            )
+        vi.stubGlobal("fetch", upstream)
+        const result = await POST(
+            new Request(
+                "https://studio.example.test/api/pdlc/repository-diagrams",
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        repository,
+                        operation_id: scan,
+                        branch: "main",
+                        base: commit,
+                        path: file,
+                        expected_blob: null,
+                        content:
+                            "<mxfile><diagram><mxGraphModel><root/></mxGraphModel></diagram></mxfile>",
+                    }),
+                },
+            ),
+        )
+        expect(result.status).toBe(200)
+        expect(await result.json()).toMatchObject({
+            publication: "forge_only",
+            upstream_url: "https://github.com/FerrPOINT/services-base",
+            commit,
+            forge_url: expect.stringContaining(
+                "proposal=diagrams%2Factor%2Foperation",
+            ),
         })
     })
 })

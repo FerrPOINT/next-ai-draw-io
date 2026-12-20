@@ -24,6 +24,8 @@ export type ProposalReceipt = {
     commit: string
     blob: string
     forge_url: string | null
+    publication: "forge_only" | "sync_available" | "unknown"
+    upstream_url: string | null
 }
 
 export async function saveRepositoryProposal(

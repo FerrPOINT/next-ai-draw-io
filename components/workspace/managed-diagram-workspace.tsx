@@ -84,6 +84,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
     const [authorized, setAuthorized] = useState(false)
     const [retry, setRetry] = useState(0)
     const [saving, setSaving] = useState(false)
+    const saveInFlight = useRef(false)
     const [saveError, setSaveError] = useState("")
     const [receipt, setReceipt] = useState<ProposalReceipt | null>(null)
     const pendingProposal = useRef<ProposalInput | null>(null)
@@ -158,7 +159,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                 if (signal.aborted) return
                 if (source.mode === "repository" && "content" in result) {
                     display(result.content ?? EMPTY_DRAWIO_DOCUMENT, {
-                        title: `${result.name}/${source.path.split("/").at(-1)}`,
+                        title: `${result.name}/${source.path}`,
                         blob: result.sha,
                     })
                     return
@@ -340,10 +341,16 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
     }, [])
 
     const saveProposal = async () => {
-        if (source.mode !== "repository" || saving || receipt || !authorized)
+        if (
+            source.mode !== "repository" ||
+            saveInFlight.current ||
+            receipt ||
+            !authorized
+        )
             return
         const original = loadedRef.current
         if (!original || original.blob === undefined) return
+        saveInFlight.current = true
         setSaving(true)
         setSaveError("")
         try {
@@ -370,7 +377,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                 }
             }
             const result = await saveRepositoryProposal(pendingProposal.current)
-            if (!loadedRef.current) return
+            if (!(await confirmAccess())) return
             pendingProposal.current = null
             baseline.current = submittedDraft.current
             setReceipt(result)
@@ -402,6 +409,7 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                 )
             }
         } finally {
+            saveInFlight.current = false
             setSaving(false)
         }
     }
@@ -417,15 +425,25 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                     <p className="break-all text-xs text-muted-foreground">
                         {source.mode === "repository"
                             ? `${source.branch} · ${source.ref}`
-                            : `Снимок ${source.scan} · ${source.digest.slice(0, 12)}`}
+                            : `Снимок ${source.scan} · ${source.digest}`}
                     </p>
+                    {source.mode === "repository" && loaded && (
+                        <p className="break-all text-xs text-muted-foreground">
+                            {loaded.blob ? `Blob ${loaded.blob}` : "Новый файл"}
+                        </p>
+                    )}
                 </div>
                 <div className="flex gap-2">
                     {source.mode === "repository" && !receipt && (
                         <Button
                             size="sm"
                             disabled={
-                                !authorized || !diagram.isDrawioReady || saving
+                                !authorized ||
+                                !diagram.isDrawioReady ||
+                                saving ||
+                                (!pendingProposal.current &&
+                                    !source.new &&
+                                    diagram.chartXML === baseline.current)
                             }
                             onClick={saveProposal}
                         >
@@ -459,6 +477,13 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                                 Предложение сохранено в Forge. Ветка{" "}
                                 {receipt.branch} · {receipt.commit.slice(0, 12)}
                             </p>
+                            <p>
+                                {receipt.publication === "forge_only"
+                                    ? "Публикация через синхронизацию недоступна. Отправьте эту ветку из Forge в исходный репозиторий обычным Git push и оформите PR."
+                                    : receipt.publication === "sync_available"
+                                      ? "Публикация ветки доступна через штатную синхронизацию Forge. Проверьте её результат перед PR."
+                                      : "Публикация в исходный репозиторий пока не подтверждена. Проверьте настройки синхронизации Forge."}
+                            </p>
                             {receipt.forge_url && (
                                 <a
                                     className="underline"
@@ -467,6 +492,16 @@ export function ManagedDiagramWorkspace({ source }: { source: Source }) {
                                     rel="noopener"
                                 >
                                     Открыть в Forge и создать PR
+                                </a>
+                            )}
+                            {receipt.upstream_url && (
+                                <a
+                                    className="ml-3 underline"
+                                    href={receipt.upstream_url}
+                                    target="_blank"
+                                    rel="noopener"
+                                >
+                                    Открыть GitHub
                                 </a>
                             )}
                         </div>

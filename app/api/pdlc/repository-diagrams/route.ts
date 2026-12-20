@@ -59,6 +59,19 @@ const receipt = z.object({
     blob: z.string().regex(commitSha),
 })
 
+const syncConnection = z.object({
+    worker_enabled: z.boolean(),
+    has_credential: z.boolean(),
+    paused_reason: z.string().nullable(),
+    settings: z.object({
+        provider: z.string(),
+        instance_url: z.string(),
+        repository_path: z.string(),
+        direction: z.enum(["disabled", "pull", "push", "both"]),
+        branch: z.string().nullable().optional(),
+    }),
+})
+
 async function forgeFailure(upstream: Response) {
     await upstream.body?.cancel()
     const status = [400, 401, 403, 404, 409, 422, 429].includes(upstream.status)
@@ -282,12 +295,29 @@ export const POST = withPdlcAccess(async (request, pdlc) => {
             )
         // The catalog owns the public Forge URL. A missing catalog does not invalidate a committed proposal.
         let forgeUrl: string | null = null
+        let upstreamUrl: string | null = null
+        let publication: "forge_only" | "sync_available" | "unknown" = "unknown"
+        const [catalogRead, syncRead] = await Promise.allSettled([
+            platformDocument(pdlc.config, "services"),
+            fetch(
+                new URL(
+                    `/api/v1/catalog/repositories/${repository}/sync`,
+                    pdlc.config.forgeOrigin,
+                ),
+                {
+                    headers: {
+                        Authorization: `Bearer ${pdlc.admission.accessToken}`,
+                        Accept: "application/json",
+                    },
+                    cache: "no-store",
+                    redirect: "error",
+                    signal: AbortSignal.timeout(10000),
+                },
+            ),
+        ])
         try {
-            const catalogResponse = await platformDocument(
-                pdlc.config,
-                "services",
-            )
-            if (catalogResponse.ok) {
+            if (catalogRead.status === "fulfilled" && catalogRead.value.ok) {
+                const catalogResponse = catalogRead.value
                 const catalog = z
                     .object({
                         services: z.array(
@@ -317,7 +347,48 @@ export const POST = withPdlcAccess(async (request, pdlc) => {
         } catch {
             /* The Git receipt remains available. */
         }
-        return Response.json({ ...result, forge_url: forgeUrl })
+        try {
+            if (syncRead.status === "fulfilled" && syncRead.value.ok) {
+                const connection = syncConnection.parse(
+                    await syncRead.value.json(),
+                )
+                const settings = connection.settings
+                publication =
+                    connection.worker_enabled &&
+                    connection.has_credential &&
+                    !connection.paused_reason &&
+                    ["push", "both"].includes(settings.direction) &&
+                    (!settings.branch || settings.branch === result.branch)
+                        ? "sync_available"
+                        : "forge_only"
+                if (
+                    settings.provider === "github" &&
+                    /^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(
+                        settings.repository_path,
+                    )
+                ) {
+                    const url = new URL(settings.instance_url)
+                    if (
+                        url.protocol === "https:" &&
+                        !url.username &&
+                        !url.password &&
+                        !url.search &&
+                        !url.hash
+                    ) {
+                        url.pathname = `${url.pathname.replace(/\/+$/, "")}/${settings.repository_path}`
+                        upstreamUrl = url.href
+                    }
+                }
+            }
+        } catch {
+            /* Publication status remains explicitly unknown. */
+        }
+        return Response.json({
+            ...result,
+            forge_url: forgeUrl,
+            publication,
+            upstream_url: upstreamUrl,
+        })
     } catch {
         return Response.json(
             { error: "Proposal result unconfirmed" },

@@ -67,6 +67,18 @@ afterEach(() => {
 })
 
 describe("managed repository diagram", () => {
+    it("rejects malformed native XML before opening the editor", async () => {
+        vi.mocked(readRepository).mockResolvedValue({
+            ...sourceDocument,
+            content: "<mxfile><diagram>",
+        })
+        render(<ManagedDiagramWorkspace source={source} />)
+        expect((await screen.findByRole("alert")).textContent).toContain(
+            "Файл диаграммы повреждён",
+        )
+        expect(screen.queryByTestId("managed-canvas")).toBeNull()
+        expect(editor.loadDiagram).not.toHaveBeenCalled()
+    })
     it("loads from the exact source and closes the canvas when Forge revokes access", async () => {
         vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible")
         vi.mocked(readRepository)
@@ -129,6 +141,8 @@ describe("managed repository diagram", () => {
                 blob: "c".repeat(40),
                 commit: "d".repeat(40),
                 forge_url: null,
+                publication: "forge_only",
+                upstream_url: null,
             })
         render(<ManagedDiagramWorkspace source={source} />)
         await screen.findByTestId("managed-canvas")
