@@ -1,8 +1,8 @@
 "use client"
 
+import { Button } from "@pdlc/ui/ui"
 import { BookOpen } from "lucide-react"
 import Link from "next/link"
-import { Button } from "@pdlc/ui/ui"
 import { ButtonTooltip } from "@/components/workspace/icon-button"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { usePathLocale } from "@/hooks/use-path-locale"

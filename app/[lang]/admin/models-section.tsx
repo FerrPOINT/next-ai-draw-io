@@ -1,3 +1,4 @@
+import { Button, Input, Select } from "@pdlc/ui/ui"
 import {
     AlertCircle,
     Check,
@@ -21,7 +22,6 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Button, Input, Select } from "@pdlc/ui/ui"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useDictionary } from "@/hooks/use-dictionary"
@@ -528,8 +528,7 @@ export function ModelsSection({
                                 const envBlocked =
                                     !!PROVIDERS[p].fixedCredentials &&
                                     envProviders.some(
-                                        (e) =>
-                                            e.provider === p && !e.loneModel,
+                                        (e) => e.provider === p && !e.loneModel,
                                     )
                                 return {
                                     value: p,

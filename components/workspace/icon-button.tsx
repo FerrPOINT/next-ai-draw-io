@@ -1,8 +1,8 @@
 "use client"
 
+import { Button } from "@pdlc/ui/ui"
 import type React from "react"
 import { forwardRef } from "react"
-import { Button } from "@pdlc/ui/ui"
 import {
     Tooltip,
     TooltipContent,
@@ -41,7 +41,8 @@ export function ButtonTooltip({
     )
 }
 
-interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface IconButtonProps
+    extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     label: string
     /** Shown next to the label in the tooltip, e.g. "⌘B" */
     shortcut?: string

@@ -1,3 +1,4 @@
+import { Button, Input, Select, Textarea } from "@pdlc/ui/ui"
 import {
     Bug,
     Check,
@@ -29,7 +30,6 @@ import { useSessionTitle } from "@/components/chat/session-menu"
 import { GitHubIcon } from "@/components/icons/github"
 import { ModelConfigDialog } from "@/components/model-config-dialog"
 import { SettingsHeader } from "@/components/settings/settings-header"
-import { Button, Input, Select, Textarea } from "@pdlc/ui/ui"
 import {
     Dialog,
     DialogContent,
@@ -135,7 +135,6 @@ function Segmented<T extends string>({
             className="inline-flex rounded-lg bg-muted p-0.5"
         >
             {options.map((option) => (
-                // biome-ignore lint/a11y/useSemanticElements: styled segmented control
                 <Button
                     key={option.value}
                     type="button"
@@ -754,7 +753,10 @@ function FeedbackTab({
                                     setDraft({ ...draft, chat })
                                 }
                                 options={[
-                                    { value: "none", label: t.feedbackChatNone },
+                                    {
+                                        value: "none",
+                                        label: t.feedbackChatNone,
+                                    },
                                     ...(hasCurrent
                                         ? [
                                               {

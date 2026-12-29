@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import {
     AlertCircle,
     CheckCircle2,
@@ -11,7 +12,6 @@ import {
 import { shortModelName } from "@/components/model-selector"
 import { ProviderLogo } from "@/components/provider-logo"
 import { SettingsHeader } from "@/components/settings/settings-header"
-import { Button } from "@pdlc/ui/ui"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { formatMessage } from "@/lib/i18n/utils"

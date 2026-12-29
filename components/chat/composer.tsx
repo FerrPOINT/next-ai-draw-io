@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import {
     ArrowUp,
     BookMarked,
@@ -17,7 +18,6 @@ import {
     useRef,
     useState,
 } from "react"
-import { Button } from "@pdlc/ui/ui"
 import { toast } from "sonner"
 import { TemplateFormDialog } from "@/components/chat/TemplateFormDialog"
 import { TemplatePanel } from "@/components/chat/TemplatePanel"

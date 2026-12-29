@@ -1,8 +1,8 @@
 "use client"
 
+import { Button, Input, Select } from "@pdlc/ui/ui"
 import { ChevronRight, Key, Link2, Tag } from "lucide-react"
 import { type ReactNode, useState } from "react"
-import { Button, Input, Select } from "@pdlc/ui/ui"
 import { useLocale } from "@/components/canvas/locale-context"
 import { Label } from "@/components/ui/label"
 import { useDictionary } from "@/hooks/use-dictionary"

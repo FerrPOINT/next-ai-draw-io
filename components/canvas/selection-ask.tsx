@@ -1,5 +1,5 @@
-import { Paintbrush, Sparkles } from "lucide-react"
 import { Button } from "@pdlc/ui/ui"
+import { Paintbrush, Sparkles } from "lucide-react"
 import { ButtonTooltip } from "@/components/workspace/icon-button"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { openFormatPanel } from "@/lib/drawio/editor-bridge"
@@ -15,8 +15,7 @@ const GAP = 10
 // corner, 13 to 29 px to the right of it: the buttons start past the handle
 const HANDLE_SPACE = 34
 
-const iconButton =
-    "rounded-xl transition-colors hover:bg-interactive-hover"
+const iconButton = "rounded-xl transition-colors hover:bg-interactive-hover"
 
 /**
  * Buttons next to the selected shapes. "Edit style" opens draw.io's format

@@ -1,3 +1,4 @@
+import { Button, Input } from "@pdlc/ui/ui"
 import { isToolUIPart, type UIMessage } from "ai"
 import {
     AlertCircle,
@@ -17,7 +18,6 @@ import {
     X,
 } from "lucide-react"
 import { memo, useEffect, useRef, useState } from "react"
-import { Button, Input } from "@pdlc/ui/ui"
 import ReactMarkdown, { type Options } from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { toast } from "sonner"
@@ -821,8 +821,7 @@ function ErrorNotice({
     const split = text.indexOf("\n\n")
     const headline = split >= 0 ? text.slice(0, split) : text
     const detail = split >= 0 ? text.slice(split + 2).trim() : ""
-    const button =
-        "items-center gap-1 rounded-lg px-2.5 text-xs font-medium"
+    const button = "items-center gap-1 rounded-lg px-2.5 text-xs font-medium"
     return (
         <div
             role="alert"
