@@ -1,5 +1,6 @@
 import { Pencil, Redo2, RotateCcw, Undo2 } from "lucide-react"
 import { useMemo } from "react"
+import { Button } from "@pdlc/ui/ui"
 import { Shimmer } from "@/components/ai-elements/shimmer"
 import {
     useVersionsContext,
@@ -151,18 +152,20 @@ export function VersionCard({
         </span>
     )
     const actionClass =
-        "inline-flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
+        "shrink-0 gap-1 rounded-lg px-2 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
     const restoreButton = (
-        <button
+        <Button
             type="button"
             disabled={source.isBusy || isOnCanvas}
             onClick={() => source.restore(version.id)}
+            variant="ghost"
+            size="sm"
             className={actionClass}
             data-testid="version-restore"
         >
             <RotateCcw className="size-3.5" />
             {formatMessage(t.restoreVersion, { n: version.number })}
-        </button>
+        </Button>
     )
     const summaryLine = (
         <div className="text-xs text-muted-foreground">
@@ -220,7 +223,7 @@ export function VersionCard({
                     <button
                         type="button"
                         onClick={() => openCompare(version.id)}
-                        className="sheet-light flex h-9 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white hover:border-foreground/30"
+                        className="sheet-light flex min-h-[var(--shell-control-min)] w-14 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-white hover:border-foreground/30"
                         aria-label={t.compare}
                         title={t.compare}
                     >
@@ -287,12 +290,14 @@ export function VersionCard({
                     {title}
                 </div>
                 {canUndo ? (
-                    <button
+                    <Button
                         type="button"
                         disabled={source.isBusy}
                         onClick={() =>
                             source.canRedo ? source.redo() : source.undo()
                         }
+                        variant="ghost"
+                        size="sm"
                         className={actionClass}
                         data-testid="version-undo"
                     >
@@ -302,7 +307,7 @@ export function VersionCard({
                             <Undo2 className="size-3.5" />
                         )}
                         {source.canRedo ? t.redo : t.undo}
-                    </button>
+                    </Button>
                 ) : (
                     restoreButton
                 )}

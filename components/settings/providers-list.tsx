@@ -11,7 +11,7 @@ import {
 import { shortModelName } from "@/components/model-selector"
 import { ProviderLogo } from "@/components/provider-logo"
 import { SettingsHeader } from "@/components/settings/settings-header"
-import { Button } from "@/components/ui/button"
+import { Button } from "@pdlc/ui/ui"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { formatMessage } from "@/lib/i18n/utils"
@@ -198,7 +198,7 @@ export function ProvidersList({
                                         variant="outline"
                                         size="sm"
                                         onClick={onBrowse}
-                                        className="h-8 gap-1.5 rounded-lg text-xs"
+                                        className="gap-1.5 rounded-lg text-xs"
                                     >
                                         <Plus className="size-3.5" />
                                         {t.addProvider}

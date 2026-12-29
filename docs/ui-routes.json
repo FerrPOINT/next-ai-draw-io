@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "product": "next-ai-draw-io",
+  "routeSource": "app/[lang]/page.tsx",
+  "shellSource": "app/[lang]/layout.tsx",
+  "acceptanceStatus": "pending",
+  "routes": [
+    {
+      "pattern": "/",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["public"],
+      "fixture": "isolated:root-not-found",
+      "states": ["not-found"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["public", "pdlc:admitted"],
+      "fixture": "isolated:editor-start",
+      "states": ["normal", "empty", "loading", "generating", "diagram-loaded", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/about",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["public"],
+      "fixture": "isolated:about",
+      "states": ["normal", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/gallery",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["public"],
+      "fixture": "isolated:gallery",
+      "states": ["normal", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/mcp",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["public"],
+      "fixture": "isolated:mcp-guide",
+      "states": ["normal", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/docs",
+      "kind": "operational",
+      "layout": "reading",
+      "roles": ["public"],
+      "fixture": "isolated:docs-index",
+      "states": ["normal", "not-found", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/docs/*",
+      "kind": "operational",
+      "layout": "reading",
+      "roles": ["public"],
+      "fixture": "isolated:docs-article",
+      "states": ["normal", "not-found", "error"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/admin",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["admin-password"],
+      "fixture": "isolated:admin-config",
+      "states": ["login", "loading", "normal", "error", "validation-error", "unsaved-changes", "saving"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/managed",
+      "kind": "fullscreen",
+      "layout": "wide",
+      "roles": ["pdlc:admitted"],
+      "fixture": "isolated:managed-diagram",
+      "states": ["loading", "normal", "permission-denied", "not-found", "error", "unsaved-changes", "saving"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/login",
+      "kind": "public",
+      "layout": "wide",
+      "roles": ["anonymous"],
+      "fixture": "isolated:pdlc-login",
+      "states": ["redirecting", "signed-out", "not-found"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/sso/:action",
+      "kind": "redirect",
+      "layout": null,
+      "roles": ["anonymous", "pdlc:admitted"],
+      "fixture": "isolated:pdlc-sso-callback-and-logout",
+      "states": ["redirecting", "error", "not-found"],
+      "qa": { "status": "not-run" }
+    },
+    {
+      "pattern": "/:lang/*",
+      "kind": "operational",
+      "layout": "wide",
+      "roles": ["public", "pdlc:admitted"],
+      "fixture": "isolated:unmatched-path",
+      "states": ["not-found"],
+      "qa": { "status": "not-run" }
+    }
+  ]
+}

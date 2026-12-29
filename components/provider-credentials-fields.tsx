@@ -2,16 +2,9 @@
 
 import { ChevronRight, Key, Link2, Tag } from "lucide-react"
 import { type ReactNode, useState } from "react"
+import { Button, Input, Select } from "@pdlc/ui/ui"
 import { useLocale } from "@/components/canvas/locale-context"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { formatMessage } from "@/lib/i18n/utils"
 import { isValidBaseUrl } from "@/lib/provider-setup"
@@ -188,24 +181,17 @@ export function ProviderCredentialsFields({
                 {dict.modelConfig.awsRegion}
             </Label>
             <Select
+                id="aws-region"
                 value={awsRegion || ""}
                 disabled={disabled}
                 onValueChange={(v) => onChange("awsRegion", v)}
-            >
-                <SelectTrigger
-                    id="aws-region"
-                    className="h-9 font-mono text-xs hover:bg-accent"
-                >
-                    <SelectValue placeholder={dict.modelConfig.selectRegion} />
-                </SelectTrigger>
-                <SelectContent className="max-h-64">
-                    {AWS_REGIONS.map(([region, label]) => (
-                        <SelectItem key={region} value={region}>
-                            {region} ({label})
-                        </SelectItem>
-                    ))}
-                </SelectContent>
-            </Select>
+                placeholder={dict.modelConfig.selectRegion}
+                options={AWS_REGIONS.map(([region, label]) => ({
+                    value: region,
+                    label: `${region} (${label})`,
+                }))}
+                className="font-mono text-xs"
+            />
         </div>
     )
     const vertexBaseUrlField = (
@@ -312,7 +298,7 @@ export function ProviderCredentialsFields({
                             className="inline-flex rounded-lg bg-muted p-0.5"
                         >
                             {(["apiKey", "accessKey"] as const).map((auth) => (
-                                <button
+                                <Button
                                     key={auth}
                                     type="button"
                                     aria-pressed={bedrockAuth === auth}
@@ -329,8 +315,10 @@ export function ProviderCredentialsFields({
                                                 : ["apiKey"],
                                         )
                                     }}
+                                    variant="ghost"
+                                    size="sm"
                                     className={cn(
-                                        "inline-flex h-7 items-center rounded-md px-2.5 text-xs text-muted-foreground transition-colors",
+                                        "rounded-md px-2.5 text-xs text-muted-foreground transition-colors",
                                         bedrockAuth === auth &&
                                             "bg-card font-medium text-foreground shadow-float",
                                     )}
@@ -338,7 +326,7 @@ export function ProviderCredentialsFields({
                                     {auth === "apiKey"
                                         ? dict.modelConfig.bedrockAuthApiKey
                                         : dict.modelConfig.bedrockAuthAccessKey}
-                                </button>
+                                </Button>
                             ))}
                         </fieldset>
                         {/* Both kinds kept (saved before the choice): the

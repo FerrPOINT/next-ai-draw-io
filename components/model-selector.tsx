@@ -20,7 +20,7 @@ import {
     useState,
 } from "react"
 import { ProviderLogo } from "@/components/provider-logo"
-import { Button } from "@/components/ui/button"
+import { Button } from "@pdlc/ui/ui"
 import {
     Command,
     CommandEmpty,
@@ -220,7 +220,7 @@ export function ModelSelector({
         buttonRef.current?.focus()
     }, [settingsOpen])
     const footerButton =
-        "flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+        "w-full justify-start gap-2 rounded-sm px-2 text-left text-sm"
 
     const handleSelect = (value: string) => {
         if (value === "__server_default__") {
@@ -329,7 +329,7 @@ export function ModelSelector({
                                 size="sm"
                                 disabled={disabled}
                                 className={cn(
-                                    "h-8 min-w-0 max-w-full shrink overflow-hidden gap-1.5 px-2 font-normal text-muted-foreground transition-[padding,background-color] duration-150 ease-in-out hover:bg-accent hover:text-foreground",
+                                    "min-w-0 max-w-full shrink overflow-hidden gap-1.5 px-2 font-normal text-muted-foreground transition-[padding,background-color] duration-150 ease-in-out hover:bg-accent hover:text-foreground",
                                     selectedFailed &&
                                         "text-destructive hover:text-destructive",
                                 )}
@@ -517,8 +517,10 @@ export function ModelSelector({
                                     onKeyDown={(e) => e.stopPropagation()}
                                 >
                                     {onAddProvider && (
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="sm"
                                             onClick={() =>
                                                 goToSettings(onAddProvider)
                                             }
@@ -531,11 +533,13 @@ export function ModelSelector({
                                                         .addProviderEntry
                                                 }
                                             </span>
-                                        </button>
+                                        </Button>
                                     )}
                                     {onConfigure && (
-                                        <button
+                                        <Button
                                             type="button"
+                                            variant="ghost"
+                                            size="sm"
                                             onClick={() =>
                                                 goToSettings(onConfigure)
                                             }
@@ -548,7 +552,7 @@ export function ModelSelector({
                                                         .configureModels
                                                 }
                                             </span>
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             )}

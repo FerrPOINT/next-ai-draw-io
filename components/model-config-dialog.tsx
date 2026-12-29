@@ -36,7 +36,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
+import { Button, Input } from "@pdlc/ui/ui"
 import {
     Command,
     CommandEmpty,
@@ -44,7 +44,6 @@ import {
     CommandItem,
     CommandList,
 } from "@/components/ui/command"
-import { Input } from "@/components/ui/input"
 import {
     Popover,
     PopoverContent,
@@ -1063,7 +1062,7 @@ export function ModelConfigDialog({
                                 })
                             }
                         }}
-                        className="h-8 min-w-0 flex-1 border-0 bg-transparent px-1.5 font-mono text-sm shadow-none focus-visible:bg-background focus-visible:ring-1 dark:bg-transparent"
+                        className="min-w-0 flex-1 border-0 bg-transparent px-1.5 font-mono text-sm shadow-none focus-visible:bg-background focus-visible:ring-1 dark:bg-transparent"
                     />
                     {supportsThinkingToggle(
                         selectedProvider.provider,
@@ -1107,7 +1106,7 @@ export function ModelConfigDialog({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+                        className="shrink-0 text-muted-foreground hover:text-destructive"
                         onClick={() => handleDeleteModel(model.id)}
                         aria-label={`${dict.common.delete} ${model.modelId}`}
                     >
@@ -1351,7 +1350,7 @@ export function ModelConfigDialog({
                                             type="button"
                                             variant="outline"
                                             size="sm"
-                                            className="h-7 max-w-[260px] rounded-lg px-2 font-mono text-[11px]"
+                                            className="max-w-[260px] rounded-lg px-2 font-mono text-[11px]"
                                             title={modelId}
                                             onClick={() =>
                                                 handleAddModel(modelId)
@@ -1391,7 +1390,7 @@ export function ModelConfigDialog({
                                             }
                                         }}
                                         className={cn(
-                                            "h-8 rounded-lg font-mono text-xs",
+                                            "rounded-lg font-mono text-xs",
                                             duplicateError &&
                                                 "border-destructive focus-visible:ring-destructive",
                                         )}
@@ -1405,7 +1404,7 @@ export function ModelConfigDialog({
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    className="h-8 rounded-lg"
+                                    className="rounded-lg"
                                     onClick={addCustomModel}
                                     disabled={!customModelInput.trim()}
                                 >
@@ -1425,7 +1424,7 @@ export function ModelConfigDialog({
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                className="h-8 rounded-lg text-xs"
+                                                className="rounded-lg text-xs"
                                                 disabled={
                                                     availableSuggestions.length ===
                                                     0

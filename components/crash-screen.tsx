@@ -3,7 +3,7 @@
 import { AlertCircle, RotateCcw } from "lucide-react"
 import { useLayoutEffect, useMemo, useState } from "react"
 import { ReportForm, type ReportStrings } from "@/components/problem-report"
-import { Button } from "@/components/ui/button"
+import { Button } from "@pdlc/ui/ui"
 import {
     type ErrorReport,
     recordError,
