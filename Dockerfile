@@ -41,8 +41,13 @@ ENV NEXT_PUBLIC_BASE_PATH=${NEXT_PUBLIC_BASE_PATH}
 ARG NEXT_PUBLIC_SELFHOSTED=""
 ENV NEXT_PUBLIC_SELFHOSTED="${NEXT_PUBLIC_SELFHOSTED}"
 
-# Build Next.js application (standalone mode)
-RUN npm run build
+# Qualify route types before compiling. Run the compiler and generator as
+# separate processes so retained Turbopack memory cannot overlap type checking.
+RUN npm run prebuild \
+ && npm exec -- next typegen \
+ && npm exec -- tsc --noEmit \
+ && npm exec -- next build --experimental-build-mode compile \
+ && npm exec -- next build --experimental-build-mode generate
 
 # Stage 3: Production runtime
 FROM node:24-alpine AS runner
