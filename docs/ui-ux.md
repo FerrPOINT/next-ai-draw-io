@@ -16,7 +16,9 @@ Base owns the shared `Button`, `Select`, their visual tokens and minimum hit
 targets. Product state, options, permissions, model actions, saving and file
 loading remain in Next AI Draw.io. The touched product files now import Base
 controls through `@pdlc/ui/ui`; the unused local Button and Select copies were
-removed. `IconButton` remains a product tooltip composition over Base Button.
+removed. `IconButton` remains a product tooltip composition over Base Button;
+its hit area, palette, hover and focus stay with Base, while layout and icon
+artwork remain product-owned.
 The workspace shell brand mark uses Base `BrandingMark size="shell"` with the
 published Admin branding document and the active theme.
 
@@ -28,8 +30,12 @@ and selection toolbar. Those consumers now use Base Button/Select/Input sizing:
 40 px on desktop and the Base 44 px minimum on narrow screens. This covers
 Settings and documentation actions, model/Add/Configure actions, send/stop,
 opening a `.drawio` file, settings tab and choice controls, searchable model
-rows, comparison arrows, selection actions and feedback send. Icon artwork and
-product actions stay owned by the product.
+rows, comparison arrows, selection actions, saved-prompt pin/edit/duplicate/
+delete actions, validation-card expand/improve actions and feedback send.
+Saved-prompt actions now use the pinned Base icon-button sizing; the pin exposes
+`aria-pressed`, and delete uses the Base destructive outline variant. Validation
+details expose `aria-expanded`. Icon artwork and product actions stay owned by
+the product.
 
 The selection toolbar reserves 44 px when placing itself around a selected
 shape, matching the narrow-screen maximum hit target and keeping the actions

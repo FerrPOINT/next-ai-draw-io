@@ -18,7 +18,7 @@ export function DocsButton() {
                 asChild
                 variant="ghost"
                 size="icon"
-                className="shrink-0 rounded-lg text-muted-foreground hover:text-foreground [&_svg]:size-4 [&_svg]:stroke-[1.75]"
+                className="shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
             >
                 <Link
                     href={`/${lang}/docs`}

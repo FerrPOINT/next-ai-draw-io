@@ -71,7 +71,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
                     variant="ghost"
                     size="icon"
                     className={cn(
-                        "shrink-0 rounded-lg text-muted-foreground transition-colors hover:text-foreground [&_svg]:size-4 [&_svg]:stroke-[1.75]",
+                        "shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]",
                         className,
                     )}
                     {...props}
