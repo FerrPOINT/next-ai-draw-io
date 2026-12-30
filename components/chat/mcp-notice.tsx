@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@pdlc/ui/ui"
 import { ArrowUpRight, Terminal, X } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
@@ -62,16 +63,18 @@ function PromoVideo({ className }: { className?: string }) {
 function CloseButton({ onClick }: { onClick: () => void }) {
     const dict = useDictionary()
     return (
-        <button
+        <Button
             type="button"
             onClick={onClick}
             aria-label={dict.common.close}
             title={dict.common.close}
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
+            variant="ghost"
+            size="icon"
+            className="shrink-0 rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground"
             data-testid="mcp-video-close"
         >
             <X className="size-4" />
-        </button>
+        </Button>
     )
 }
 

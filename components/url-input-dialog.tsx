@@ -1,8 +1,8 @@
 "use client"
 
+import { Button, Input } from "@pdlc/ui/ui"
 import { Link, Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
 import {
     Dialog,
     DialogContent,
@@ -11,7 +11,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
 import { useDictionary } from "@/hooks/use-dictionary"
 
 interface UrlInputDialogProps {

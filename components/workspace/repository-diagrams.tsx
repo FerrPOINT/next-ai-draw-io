@@ -1,8 +1,8 @@
 "use client"
 
+import { Button, Select } from "@pdlc/ui/ui"
 import { FolderGit2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
 import {
     Dialog,
     DialogContent,
@@ -110,8 +110,6 @@ export function RepositoryDiagrams() {
         selectedPath && revision && branch
             ? `${getBasePath()}/managed?${new URLSearchParams({ mode: "repository", repository, branch, ref: revision, path: selectedPath, ...(creating ? { new: "1" } : {}) })}`
             : null
-    const selectClass =
-        "w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -130,53 +128,47 @@ export function RepositoryDiagrams() {
                 <div className="space-y-4">
                     <label className="block space-y-1 text-sm font-medium">
                         Репозиторий
-                        <select
-                            className={selectClass}
+                        <Select
+                            className="w-full"
                             value={repository}
-                            onChange={(event) =>
-                                setRepository(event.target.value)
-                            }
-                        >
-                            <option value="">Выберите репозиторий</option>
-                            {repositories.map(({ id, name }) => (
-                                <option key={id} value={id}>
-                                    {name}
-                                </option>
-                            ))}
-                        </select>
+                            placeholder="Выберите репозиторий"
+                            options={repositories.map(({ id, name }) => ({
+                                value: id,
+                                label: name,
+                            }))}
+                            onValueChange={setRepository}
+                        />
                     </label>
                     <label className="block space-y-1 text-sm font-medium">
                         Ветка
-                        <select
-                            className={selectClass}
+                        <Select
+                            className="w-full"
                             disabled={!repository}
                             value={branch}
-                            onChange={(event) => setBranch(event.target.value)}
-                        >
-                            <option value="">Выберите ветку</option>
-                            {refs.map((ref) => (
-                                <option key={ref.name} value={ref.name}>
-                                    {ref.name} · {ref.sha.slice(0, 8)}
-                                </option>
-                            ))}
-                        </select>
+                            placeholder="Выберите ветку"
+                            options={refs.map((ref) => ({
+                                value: ref.name,
+                                label: `${ref.name} · ${ref.sha.slice(0, 8)}`,
+                            }))}
+                            onValueChange={setBranch}
+                        />
                     </label>
                     <label className="block space-y-1 text-sm font-medium">
                         Диаграмма
-                        <select
-                            className={selectClass}
+                        <Select
+                            className="w-full"
                             disabled={!revision}
                             value={path}
-                            onChange={(event) => setPath(event.target.value)}
-                        >
-                            <option value="">Выберите файл</option>
-                            {files.map((file) => (
-                                <option value={file.path} key={file.path}>
-                                    {file.name}
-                                </option>
-                            ))}
-                            <option value="new">Новая диаграмма…</option>
-                        </select>
+                            placeholder="Выберите файл"
+                            options={[
+                                ...files.map((file) => ({
+                                    value: file.path,
+                                    label: file.name,
+                                })),
+                                { value: "new", label: "Новая диаграмма…" },
+                            ]}
+                            onValueChange={setPath}
+                        />
                     </label>
                     {creating && (
                         <label className="block space-y-1 text-sm font-medium">

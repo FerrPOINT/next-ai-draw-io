@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import { getToolName } from "ai"
 import {
     AlertCircle,
@@ -133,10 +134,12 @@ function VersionCard({
                     ref={panelRef}
                     className="relative border-t border-border bg-surface-1 px-3 py-2.5 pr-11"
                 >
-                    <button
+                    <Button
                         type="button"
                         onClick={() => copy(toolText(part))}
-                        className="absolute top-2 right-2 z-10 inline-flex size-7 items-center justify-center rounded-lg bg-card text-muted-foreground shadow-float hover:text-foreground"
+                        variant="ghost"
+                        size="icon"
+                        className="absolute top-2 right-2 z-10 rounded-lg bg-card text-muted-foreground shadow-float hover:text-foreground"
                         aria-label={dict.chat.copyResponse}
                     >
                         {copied ? (
@@ -144,7 +147,7 @@ function VersionCard({
                         ) : (
                             <Copy className="size-3.5" />
                         )}
-                    </button>
+                    </Button>
                     <ToolInputDetails part={part} />
                 </div>
             )}
@@ -180,11 +183,12 @@ function ToolRow({
             data-tool-name={getToolName(part)}
             data-tool-state={part.state}
         >
-            <button
+            <Button
                 type="button"
                 onClick={() => setOpen((v) => !v)}
                 disabled={!hasInput && !detail}
-                className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left"
+                variant="ghost"
+                className="w-full justify-start gap-2.5 rounded-none px-3 py-2.5 text-left text-[13px] font-normal"
             >
                 <span
                     className={cn(
@@ -207,7 +211,7 @@ function ToolRow({
                         )}
                     />
                 )}
-            </button>
+            </Button>
             {open && (
                 <div
                     className={cn(
@@ -216,10 +220,12 @@ function ToolRow({
                     )}
                 >
                     {hasInput && (
-                        <button
+                        <Button
                             type="button"
                             onClick={() => copy(toolText(part))}
-                            className="absolute top-2 right-2 z-10 inline-flex size-7 items-center justify-center rounded-lg bg-card text-muted-foreground shadow-float hover:text-foreground"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute top-2 right-2 z-10 rounded-lg bg-card text-muted-foreground shadow-float hover:text-foreground"
                             aria-label={dict.chat.copyResponse}
                         >
                             {copied ? (
@@ -227,7 +233,7 @@ function ToolRow({
                             ) : (
                                 <Copy className="size-3.5" />
                             )}
-                        </button>
+                        </Button>
                     )}
                     {detail && (
                         <p

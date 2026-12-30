@@ -1,3 +1,4 @@
+import { Button, Input } from "@pdlc/ui/ui"
 import {
     FileUp,
     MessageSquarePlus,
@@ -107,7 +108,7 @@ export function SessionMenu({
                 >
                     <div className="border-b border-border p-3">
                         {renaming ? (
-                            <input
+                            <Input
                                 ref={renameRef}
                                 value={draftTitle}
                                 onChange={(e) => setDraftTitle(e.target.value)}
@@ -126,51 +127,57 @@ export function SessionMenu({
                                 }}
                                 maxLength={100}
                                 aria-label={t.rename}
-                                className="h-8 w-full rounded-lg border border-foreground/20 bg-card px-2.5 text-[13px] font-medium outline-none"
+                                className="w-full rounded-lg border border-foreground/20 bg-card px-2.5 text-[13px] font-medium outline-none"
                             />
                         ) : (
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => {
                                     setDraftTitle(title)
                                     setRenaming(true)
                                 }}
-                                className="group/rename flex h-8 w-full items-center gap-2 rounded-lg px-2.5 text-left hover:bg-accent"
+                                variant="ghost"
+                                size="sm"
+                                className="group/rename w-full justify-start gap-2 rounded-lg px-2.5 text-left"
                                 data-testid="rename-session"
                             >
                                 <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
                                     {title}
                                 </span>
                                 <Pencil className="size-3.5 shrink-0 text-muted-foreground" />
-                            </button>
+                            </Button>
                         )}
                         <div className="mt-2 flex gap-1.5" hidden={hideActions}>
-                            <button
+                            <Button
                                 type="button"
                                 disabled={engine.isBusy}
                                 onClick={() => {
                                     setOpen(false)
                                     engine.newChat()
                                 }}
-                                className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
+                                variant="ghost"
+                                size="sm"
+                                className="flex-1 gap-1.5 rounded-lg bg-primary text-xs font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-90 disabled:opacity-40"
                             >
                                 <Plus className="size-3.5" />
                                 {dict.nav.newChat}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 disabled={engine.isBusy}
                                 onClick={() => {
                                     setOpen(false)
                                     onOpenFile()
                                 }}
-                                className="flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
+                                variant="outline"
+                                size="sm"
+                                className="flex-1 gap-1.5 rounded-lg border-border text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
                             >
                                 <FileUp className="size-3.5" />
                                 {dict.workspace.openFile}
-                            </button>
+                            </Button>
                         </div>
-                        <button
+                        <Button
                             type="button"
                             disabled={engine.isBusy || !isRealDiagram(chartXML)}
                             onClick={() => {
@@ -178,24 +185,26 @@ export function SessionMenu({
                                 engine.newChatKeepingDiagram()
                             }}
                             hidden={hideActions}
-                            className="mt-1.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-border text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
+                            variant="outline"
+                            size="sm"
+                            className="mt-1.5 w-full gap-1.5 rounded-lg border-border text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
                             data-testid="new-chat-keep-diagram"
                         >
                             <MessageSquarePlus className="size-3.5" />
                             {dict.nav.newChatKeepDiagram}
-                        </button>
+                        </Button>
                     </div>
 
                     {engine.sessions.length > 0 && (
                         <div className="px-3 pt-3">
                             <div className="relative">
                                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint" />
-                                <input
+                                <Input
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder={t.searchPlaceholder}
                                     aria-label={t.searchPlaceholder}
-                                    className="h-8 w-full rounded-lg bg-muted pr-2.5 pl-8 text-[13px] outline-none placeholder:text-faint"
+                                    className="w-full rounded-lg bg-muted pr-2.5 pl-8 text-[13px] outline-none placeholder:text-faint"
                                 />
                             </div>
                         </div>
@@ -275,7 +284,7 @@ export function SessionMenu({
                                                 )}
                                             </span>
                                         </span>
-                                        <button
+                                        <Button
                                             type="button"
                                             disabled={
                                                 isCurrent && engine.isBusy
@@ -292,10 +301,12 @@ export function SessionMenu({
                                                 setToDelete(session.id)
                                             }}
                                             aria-label={t.deleteTitle}
-                                            className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-faint [@media(hover:hover)]:opacity-0 hover:bg-destructive/10 hover:text-destructive group-hover/session:opacity-100 focus-visible:opacity-100"
+                                            variant="ghost"
+                                            size="icon"
+                                            className="shrink-0 rounded-md text-faint [@media(hover:hover)]:opacity-0 hover:bg-destructive/10 hover:text-destructive group-hover/session:opacity-100 focus-visible:opacity-100"
                                         >
                                             <Trash2 className="size-3.5" />
-                                        </button>
+                                        </Button>
                                     </div>
                                 )
                             })

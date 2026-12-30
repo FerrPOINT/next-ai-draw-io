@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@pdlc/ui/ui"
 import {
     Bookmark,
     Copy,
@@ -474,17 +475,17 @@ export function TemplatePanel({
                                                 : dict.templates.neverUsed}
                                         </div>
                                         <div className="-my-1 hidden items-center gap-0.5 group-hover:flex group-focus-within:flex [@media(hover:none)]:flex">
-                                            <button
+                                            <Button
                                                 type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`${dict.templates.pin}: ${template.title}`}
+                                                aria-pressed={template.pinned}
                                                 onClick={(e) => {
                                                     e.stopPropagation()
                                                     handleTogglePin(template)
                                                 }}
-                                                className={`p-1.5 rounded-lg transition-all ${
-                                                    template.pinned
-                                                        ? "text-primary hover:text-primary/80 hover:bg-primary/10"
-                                                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                                                }`}
+                                                className="shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
                                                 title={
                                                     template.pinned
                                                         ? dict.templates.unpin
@@ -494,40 +495,49 @@ export function TemplatePanel({
                                                 <Bookmark
                                                     className={`w-4 h-4 ${template.pinned ? "fill-current" : ""}`}
                                                 />
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`${dict.common.edit}: ${template.title}`}
                                                 onClick={(e) => {
                                                     e.stopPropagation()
                                                     handleEdit(template)
                                                 }}
-                                                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                                                className="shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
                                                 title={dict.common.edit}
                                             >
                                                 <Edit2 className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                aria-label={`${dict.templates.duplicate}: ${template.title}`}
                                                 onClick={(e) => {
                                                     e.stopPropagation()
                                                     handleDuplicate(template)
                                                 }}
-                                                className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                                                className="shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
                                                 title={dict.templates.duplicate}
                                             >
                                                 <Copy className="w-4 h-4" />
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
+                                                variant="destructive-outline"
+                                                size="icon"
+                                                aria-label={`${dict.common.delete}: ${template.title}`}
                                                 onClick={(e) => {
                                                     e.stopPropagation()
                                                     handleDeleteClick(template)
                                                 }}
-                                                className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+                                                className="shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
                                                 title={dict.common.delete}
                                             >
                                                 <Trash2 className="w-4 h-4" />
-                                            </button>
+                                            </Button>
                                         </div>
                                     </div>
                                 </div>

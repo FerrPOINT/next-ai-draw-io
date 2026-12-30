@@ -1,3 +1,4 @@
+import { Button, Input, Select, Textarea } from "@pdlc/ui/ui"
 import {
     Bug,
     Check,
@@ -29,23 +30,13 @@ import { useSessionTitle } from "@/components/chat/session-menu"
 import { GitHubIcon } from "@/components/icons/github"
 import { ModelConfigDialog } from "@/components/model-config-dialog"
 import { SettingsHeader } from "@/components/settings/settings-header"
-import { Button } from "@/components/ui/button"
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Textarea } from "@/components/ui/textarea"
 import { BrandMark } from "@/components/workspace/brand-mark"
 import { useDiagram } from "@/contexts/diagram-context"
 import { useDictionary } from "@/hooks/use-dictionary"
@@ -144,22 +135,23 @@ function Segmented<T extends string>({
             className="inline-flex rounded-lg bg-muted p-0.5"
         >
             {options.map((option) => (
-                // biome-ignore lint/a11y/useSemanticElements: styled segmented control
-                <button
+                <Button
                     key={option.value}
                     type="button"
                     role="radio"
                     aria-checked={value === option.value}
                     onClick={() => onChange(option.value)}
+                    variant="ghost"
+                    size="sm"
                     className={cn(
-                        "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs text-muted-foreground transition-colors [&_svg]:size-3.5",
+                        "gap-1.5 rounded-md px-2.5 text-xs text-muted-foreground transition-colors [&_svg]:size-3.5",
                         value === option.value &&
                             "bg-card font-medium text-foreground shadow-float",
                     )}
                 >
                     {option.icon}
                     {option.label}
-                </button>
+                </Button>
             ))}
         </div>
     )
@@ -361,25 +353,17 @@ function GeneralTab({ open, pdlc }: { open: boolean; pdlc: boolean }) {
                     htmlFor="language-select"
                 >
                     <Select
+                        id="language-select"
                         value={currentLang}
                         onValueChange={changeLanguage}
+                        options={i18n.locales.map((locale) => ({
+                            value: locale,
+                            label: LANGUAGE_LABELS[locale],
+                        }))}
                         // Not while an answer runs: the page mounts anew
                         disabled={engine.isBusy}
-                    >
-                        <SelectTrigger
-                            id="language-select"
-                            className="h-8 w-[132px] rounded-lg"
-                        >
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {i18n.locales.map((locale) => (
-                                <SelectItem key={locale} value={locale}>
-                                    {LANGUAGE_LABELS[locale]}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                        className="w-[132px] rounded-lg"
+                    />
                 </Row>
                 <Row
                     label={t.sendShortcut}
@@ -387,26 +371,17 @@ function GeneralTab({ open, pdlc }: { open: boolean; pdlc: boolean }) {
                     htmlFor="send-shortcut-select"
                 >
                     <Select
+                        id="send-shortcut-select"
                         value={sendShortcut}
                         onValueChange={(value) =>
                             setSendShortcut(value as SendShortcut)
                         }
-                    >
-                        <SelectTrigger
-                            id="send-shortcut-select"
-                            className="h-8 w-auto rounded-lg"
-                        >
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="enter">
-                                {t.enterToSend}
-                            </SelectItem>
-                            <SelectItem value="ctrl-enter">
-                                {t.ctrlEnterToSend}
-                            </SelectItem>
-                        </SelectContent>
-                    </Select>
+                        options={[
+                            { value: "enter", label: t.enterToSend },
+                            { value: "ctrl-enter", label: t.ctrlEnterToSend },
+                        ]}
+                        className="w-auto rounded-lg"
+                    />
                 </Row>
             </div>
             {(accessCodeRequired || isElectron) && (
@@ -602,7 +577,7 @@ function DrawingTab() {
                     }
                     // The default, used when the field is empty
                     placeholder={tokenLimits ? String(tokenLimits.server) : ""}
-                    className="h-8 w-28 text-sm"
+                    className="w-28 text-sm"
                 />
             </Row>
         </div>
@@ -715,7 +690,7 @@ function FeedbackTab({
                 <Button
                     variant="outline"
                     onClick={() => setStatus("idle")}
-                    className="h-8 rounded-lg px-3 text-xs"
+                    className="rounded-lg px-3 text-xs"
                 >
                     {t.feedbackAnother}
                 </Button>
@@ -772,47 +747,31 @@ function FeedbackTab({
                             htmlFor="feedback-chat"
                         >
                             <Select
+                                id="feedback-chat"
                                 value={chat}
                                 onValueChange={(chat) =>
                                     setDraft({ ...draft, chat })
                                 }
-                            >
-                                <SelectTrigger
-                                    id="feedback-chat"
-                                    className="h-8 w-[280px] rounded-lg"
-                                >
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent className="max-w-[var(--radix-select-trigger-width)]">
-                                    <SelectItem value="none">
-                                        {t.feedbackChatNone}
-                                    </SelectItem>
-                                    {hasCurrent && (
-                                        <SelectItem value="current">
-                                            <span className="block max-w-[216px] truncate">
-                                                {t.feedbackChatCurrent}
-                                                {currentTitle}
-                                            </span>
-                                        </SelectItem>
-                                    )}
-                                    {otherChats.map((s) => (
-                                        <SelectItem key={s.id} value={s.id}>
-                                            <span className="block max-w-[150px] truncate">
-                                                {s.title === "New Chat"
-                                                    ? dict.workspace.untitled
-                                                    : s.title}
-                                            </span>
-                                            <span className="shrink-0 text-xs text-muted-foreground">
-                                                {formatRelativeTime(
-                                                    s.updatedAt,
-                                                    params.lang,
-                                                    dict.sessionHistory.justNow,
-                                                )}
-                                            </span>
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                options={[
+                                    {
+                                        value: "none",
+                                        label: t.feedbackChatNone,
+                                    },
+                                    ...(hasCurrent
+                                        ? [
+                                              {
+                                                  value: "current",
+                                                  label: `${t.feedbackChatCurrent} ${currentTitle}`,
+                                              },
+                                          ]
+                                        : []),
+                                    ...otherChats.map((s) => ({
+                                        value: s.id,
+                                        label: `${s.title === "New Chat" ? dict.workspace.untitled : s.title} · ${formatRelativeTime(s.updatedAt, params.lang, dict.sessionHistory.justNow)}`,
+                                    })),
+                                ]}
+                                className="w-[280px] max-w-full rounded-lg"
+                            />
                         </Row>
                         <Row
                             label={t.feedbackContact}
@@ -931,27 +890,35 @@ function AboutTab() {
                 </Link>
             )}
             <div className="flex flex-wrap gap-2">
-                <a
-                    href="https://github.com/DayuanJiang/next-ai-draw-io"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:text-foreground"
+                <Button
+                    asChild
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5 rounded-lg border-border px-3 text-xs text-muted-foreground hover:text-foreground"
                 >
-                    <GitHubIcon className="size-3.5" />
-                    GitHub
-                </a>
+                    <a
+                        href="https://github.com/DayuanJiang/next-ai-draw-io"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <GitHubIcon className="size-3.5" />
+                        GitHub
+                    </a>
+                </Button>
                 {showAbout && (
                     // A Link, like the MCP card: it adds the base path of
                     // a deployment under a sub-path
-                    <Link
-                        href={aboutPath}
-                        target="_blank"
-                        prefetch={false}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border px-3 text-xs text-muted-foreground hover:text-foreground"
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 rounded-lg border-border px-3 text-xs text-muted-foreground hover:text-foreground"
                     >
-                        <Info className="size-3.5" />
-                        {dict.settings.projectWebsite}
-                    </Link>
+                        <Link href={aboutPath} target="_blank" prefetch={false}>
+                            <Info className="size-3.5" />
+                            {dict.settings.projectWebsite}
+                        </Link>
+                    </Button>
                 )}
             </div>
         </div>
@@ -988,12 +955,14 @@ export function SettingsDialog({ pdlc = false }: { pdlc?: boolean }) {
                         {t.title}
                     </DialogTitle>
                     {tabs.map((item) => (
-                        <button
+                        <Button
                             key={item.id}
                             type="button"
                             onClick={() => setTab(item.id)}
+                            variant="ghost"
+                            size="sm"
                             className={cn(
-                                "flex h-8 shrink-0 items-center gap-2 rounded-lg px-2.5 text-[13px] text-muted-foreground hover:text-foreground [&_svg]:size-4",
+                                "shrink-0 items-center gap-2 rounded-lg px-2.5 text-[13px] text-muted-foreground hover:text-foreground [&_svg]:size-4",
                                 current.id === item.id &&
                                     "bg-card font-medium text-foreground shadow-float",
                             )}
@@ -1004,7 +973,7 @@ export function SettingsDialog({ pdlc = false }: { pdlc?: boolean }) {
                         >
                             {item.icon}
                             {item.label}
-                        </button>
+                        </Button>
                     ))}
                 </nav>
                 <section className="flex min-h-0 min-w-0 flex-1 flex-col">

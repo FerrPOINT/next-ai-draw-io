@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import { Paintbrush, Sparkles } from "lucide-react"
 import { ButtonTooltip } from "@/components/workspace/icon-button"
 import { useDictionary } from "@/hooks/use-dictionary"
@@ -7,15 +8,14 @@ import { noteAction } from "@/lib/user-actions"
 import { useCanvasStore } from "@/stores/canvas-store"
 import { useUiStore } from "@/stores/ui-store"
 
-const BUTTON_HEIGHT = 32
-const BUTTON_WIDTH = 32
+const BUTTON_HEIGHT = 44
+const BUTTON_WIDTH = 44
 const GAP = 10
 // draw.io draws a shape's rotation handle outside the selection's top right
 // corner, 13 to 29 px to the right of it: the buttons start past the handle
 const HANDLE_SPACE = 34
 
-const iconButton =
-    "flex h-full w-8 items-center justify-center rounded-xl transition-colors hover:bg-interactive-hover"
+const iconButton = "rounded-xl transition-colors hover:bg-interactive-hover"
 
 /**
  * Buttons next to the selected shapes. "Edit style" opens draw.io's format
@@ -81,7 +81,7 @@ export function SelectionAsk({
 
     return (
         <div
-            className="pointer-events-auto absolute z-10 flex h-8 items-center rounded-xl bg-card text-foreground shadow-pop animate-fade-in"
+            className="pointer-events-auto absolute z-10 flex items-center rounded-xl bg-card text-foreground shadow-pop animate-fade-in"
             style={{ left, top }}
         >
             {showAsk && (
@@ -90,18 +90,20 @@ export function SelectionAsk({
                     shortcut={`${modKey}/`}
                     side="top"
                 >
-                    <button
+                    <Button
                         type="button"
                         onClick={() => {
                             noteAction("ask about selection")
                             focusComposer()
                         }}
+                        variant="ghost"
+                        size="icon"
                         className={iconButton}
                         aria-label={dict.workspace.askAi}
                         data-testid="selection-ask"
                     >
                         <Sparkles className="size-4 text-marker-ink" />
-                    </button>
+                    </Button>
                 </ButtonTooltip>
             )}
             {showAsk && showStyle && (
@@ -113,18 +115,20 @@ export function SelectionAsk({
                     shortcut={isMac ? "⌘⇧P" : "Ctrl+Shift+P"}
                     side="top"
                 >
-                    <button
+                    <Button
                         type="button"
                         onClick={() => {
                             noteAction("open format panel")
                             openFormatPanel()
                         }}
+                        variant="ghost"
+                        size="icon"
                         className={iconButton}
                         aria-label={dict.workspace.editStyle}
                         data-testid="selection-style"
                     >
                         <Paintbrush className="size-4 text-muted-foreground" />
-                    </button>
+                    </Button>
                 </ButtonTooltip>
             )}
         </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { Button, Input } from "@pdlc/ui/ui"
 import {
     AlertTriangle,
     Check,
@@ -8,8 +9,6 @@ import {
     ShieldCheck,
 } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useDictionary } from "@/hooks/use-dictionary"

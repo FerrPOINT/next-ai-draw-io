@@ -1,9 +1,9 @@
 "use client"
 
+import { Button, Textarea } from "@pdlc/ui/ui"
 import { ExternalLink, Loader2, Send } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
 import {
     Dialog,
     DialogContent,
@@ -11,7 +11,6 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Textarea } from "@/components/ui/textarea"
 import { useDictionary } from "@/hooks/use-dictionary"
 import {
     type ErrorReport,

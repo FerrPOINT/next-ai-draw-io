@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@pdlc/ui/ui"
 import type React from "react"
 import { forwardRef } from "react"
 import {
@@ -40,16 +41,8 @@ export function ButtonTooltip({
     )
 }
 
-/** The look of a square icon button, also for a link that looks like one */
-export const iconButtonClass = cn(
-    "inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors",
-    "hover:bg-accent hover:text-foreground",
-    "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-    "disabled:pointer-events-none disabled:opacity-35",
-    "[&_svg]:size-4 [&_svg]:stroke-[1.75]",
-)
-
-interface IconButtonProps extends React.ComponentProps<"button"> {
+interface IconButtonProps
+    extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     label: string
     /** Shown next to the label in the tooltip, e.g. "⌘B" */
     shortcut?: string
@@ -71,15 +64,20 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     ) {
         return (
             <ButtonTooltip label={label} shortcut={shortcut} side={tooltipSide}>
-                <button
+                <Button
                     ref={ref}
                     type="button"
                     aria-label={label}
-                    className={cn(iconButtonClass, className)}
+                    variant="ghost"
+                    size="icon"
+                    className={cn(
+                        "shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]",
+                        className,
+                    )}
                     {...props}
                 >
                     {children}
-                </button>
+                </Button>
             </ButtonTooltip>
         )
     },

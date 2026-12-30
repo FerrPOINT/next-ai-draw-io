@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import { ChevronLeft, ChevronRight, RotateCcw } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { VersionThumb } from "@/components/canvas/version-card"
@@ -155,28 +156,32 @@ export function CompareDialog() {
                     </div>
                 )}
                 <div className="flex items-center gap-2">
-                    <button
+                    <Button
                         type="button"
                         disabled={index <= 0}
                         onClick={() => openCompare(versions[index - 1].id)}
-                        className="inline-flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                        variant="outline"
+                        size="icon"
+                        className="rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-30"
                         aria-label={t.previous}
                     >
                         <ChevronLeft className="size-4" />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         disabled={index < 0 || index >= versions.length - 1}
                         onClick={() => openCompare(versions[index + 1].id)}
-                        className="inline-flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
+                        variant="outline"
+                        size="icon"
+                        className="rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-30"
                         aria-label={t.next}
                     >
                         <ChevronRight className="size-4" />
-                    </button>
+                    </Button>
                     <span className="text-xs text-muted-foreground tabular-nums">
                         {index + 1} / {versions.length}
                     </span>
-                    <button
+                    <Button
                         type="button"
                         disabled={!version || same || isBusy}
                         onClick={() => {
@@ -184,14 +189,15 @@ export function CompareDialog() {
                             restore(version.id)
                             closeCompare()
                         }}
-                        className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40"
+                        variant="ghost"
+                        className="ml-auto gap-1.5 rounded-lg bg-primary px-3.5 text-[13px] font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-90 disabled:opacity-40"
                         data-testid="compare-restore"
                     >
                         <RotateCcw className="size-4" />
                         {formatMessage(t.restoreVersion, {
                             n: version?.number ?? 0,
                         })}
-                    </button>
+                    </Button>
                 </div>
             </DialogContent>
         </Dialog>

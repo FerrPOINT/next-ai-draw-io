@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import {
     ChevronDown,
     Download,
@@ -39,7 +40,7 @@ const DEBUG = process.env.NODE_ENV === "development"
 
 /** A header button with its name next to the icon */
 const headerButtonClass =
-    "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-border px-2 text-[13px] text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring [&_svg]:size-4 [&_svg]:stroke-[1.75] [&_svg]:text-muted-foreground"
+    "shrink-0 items-center gap-1.5 rounded-lg border border-border px-2 text-[13px] text-foreground transition-colors hover:bg-accent [&_svg]:size-4 [&_svg]:stroke-[1.75] [&_svg]:text-muted-foreground"
 
 /** Drag handle on the panel's left edge (the panel sits on the right) */
 function ResizeHandle() {
@@ -147,8 +148,9 @@ export function ChatPanel({
                 <Tooltip>
                     <SessionMenu onOpenFile={onOpenFile}>
                         <TooltipTrigger asChild>
-                            <button
+                            <Button
                                 type="button"
+                                variant="outline"
                                 className={cn(
                                     headerButtonClass,
                                     "ml-1 min-w-0 shrink",
@@ -162,7 +164,7 @@ export function ChatPanel({
                                     {title}
                                 </span>
                                 <ChevronDown className="shrink-0" />
-                            </button>
+                            </Button>
                         </TooltipTrigger>
                     </SessionMenu>
                     <TooltipContent side="bottom">
@@ -174,10 +176,11 @@ export function ChatPanel({
                         // The tooltip of the buttons next to it, also for
                         // a narrow panel, where only the icon shows
                         <ButtonTooltip label={dict.workspace.export}>
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => setSaveDialogOpen(true)}
                                 aria-label={dict.workspace.export}
+                                variant="outline"
                                 className={cn(headerButtonClass, "border-0")}
                                 data-testid="export-button"
                             >
@@ -187,7 +190,7 @@ export function ChatPanel({
                                 <span className="hidden @[480px]:inline">
                                     {dict.workspace.export}
                                 </span>
-                            </button>
+                            </Button>
                         </ButtonTooltip>
                     )}
                     <IconButton

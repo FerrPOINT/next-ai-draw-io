@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import { FileUp, History, Pencil } from "lucide-react"
 import type React from "react"
 import { useEffect, useRef, useState } from "react"
@@ -33,7 +34,7 @@ interface Example {
 
 /** Secondary start buttons: outlined, so they read as clickable */
 const startButtonClass =
-    "inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] text-foreground transition-colors hover:bg-accent [&_svg]:text-muted-foreground"
+    "gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] text-foreground transition-colors hover:bg-accent [&_svg]:text-muted-foreground"
 
 async function loadExampleFile(file: NonNullable<Example["file"]>) {
     const response = await fetch(getAssetUrl(file.path))
@@ -290,33 +291,42 @@ export function LobbyHero({
                         onOpenFile={onOpenFile}
                         hideActions
                     >
-                        <button type="button" className={startButtonClass}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className={startButtonClass}
+                        >
                             <History className="size-4" />
                             {t.recent}
-                        </button>
+                        </Button>
                     </SessionMenu>
                 )}
-                <button
+                <Button
                     type="button"
                     onClick={onOpenFile}
+                    variant="outline"
+                    size="sm"
                     className={startButtonClass}
                     data-testid="open-file"
                 >
                     <FileUp className="size-4" />
                     {dict.workspace.openFile}
-                </button>
-                <button
+                </Button>
+                <Button
                     type="button"
                     onClick={() => {
                         noteAction("draw yourself")
                         onDrawYourself()
                     }}
+                    variant="outline"
+                    size="sm"
                     className={startButtonClass}
                     data-testid="draw-yourself"
                 >
                     <Pencil className="size-4" />
                     {t.drawYourself}
-                </button>
+                </Button>
             </div>
 
             <AlertDialog

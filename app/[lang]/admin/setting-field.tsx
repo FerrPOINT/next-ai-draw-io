@@ -1,7 +1,6 @@
+import { Button, Input } from "@pdlc/ui/ui"
 import { Eye, EyeOff, X } from "lucide-react"
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useDictionary } from "@/hooks/use-dictionary"
@@ -189,7 +188,7 @@ export function SettingField({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs text-muted-foreground"
+                            className="px-2 text-xs text-muted-foreground"
                             onClick={() => onChange(null)}
                         >
                             {dict.admin.resetToDefault}

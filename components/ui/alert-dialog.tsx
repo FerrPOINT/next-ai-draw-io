@@ -4,7 +4,7 @@ import * as React from "react"
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@pdlc/ui/ui"
 import { useFocusReturn } from "@/components/ui/dialog"
 
 function AlertDialog({

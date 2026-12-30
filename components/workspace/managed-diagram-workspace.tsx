@@ -1,8 +1,8 @@
 "use client"
 
+import { Button } from "@pdlc/ui/ui"
 import { useEffect, useRef, useState } from "react"
 import { CanvasStage } from "@/components/canvas/canvas-stage"
-import { Button } from "@/components/ui/button"
 import { PdlcSession } from "@/components/workspace/pdlc-session"
 import { RepositoryDiagrams } from "@/components/workspace/repository-diagrams"
 import { useDiagram } from "@/contexts/diagram-context"

@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@pdlc/ui/ui"
 import {
     AlertTriangle,
     Check,
@@ -174,10 +175,14 @@ export function ValidationCard({
                         <span className="ml-1">{statusDisplay.label}</span>
                     </span>
                     {(state.result || state.error) && (
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={dict.validation.title}
+                            aria-expanded={isExpanded}
                             onClick={() => setIsExpanded(!isExpanded)}
-                            className="p-1 rounded hover:bg-muted transition-colors"
+                            className="shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.75]"
                         >
                             {isExpanded ? (
                                 <ChevronUp
@@ -190,7 +195,7 @@ export function ValidationCard({
                                     aria-hidden="true"
                                 />
                             )}
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>
@@ -283,17 +288,19 @@ export function ValidationCard({
                         </div>
                     ) : (
                         <>
-                            <button
+                            <Button
                                 type="button"
+                                variant="default"
+                                size="default"
                                 onClick={handleImproveClick}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
+                                className="w-full"
                             >
                                 <RefreshCw
-                                    className="h-4 w-4"
+                                    className="size-4"
                                     aria-hidden="true"
                                 />
                                 {dict.validation.improveWithSuggestions}
-                            </button>
+                            </Button>
                             <p className="text-xs text-muted-foreground mt-2 text-center">
                                 {dict.validation.regenerateWithFeedback}
                             </p>

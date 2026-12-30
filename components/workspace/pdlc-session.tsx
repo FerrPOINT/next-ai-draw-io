@@ -144,7 +144,7 @@ function StudioMark() {
                         <BrandingMark
                             document={document}
                             theme={theme}
-                            size={40}
+                            size="shell"
                         />
                     )}
                 </span>

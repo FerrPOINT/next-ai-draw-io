@@ -1,3 +1,4 @@
+import { Button } from "@pdlc/ui/ui"
 import {
     ArrowUp,
     BookMarked,
@@ -710,23 +711,27 @@ export function Composer({
                         </kbd>
                     )}
                     {isBusy ? (
-                        <button
+                        <Button
                             type="button"
                             onClick={engine.stop}
                             aria-label={dict.chat.stopGeneration}
-                            className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-foreground text-background transition-opacity hover:opacity-85"
+                            variant="ghost"
+                            size="icon"
+                            className="shrink-0 rounded-[10px] bg-foreground text-background transition-opacity hover:opacity-85"
                         >
                             <Square className="size-3 fill-current" />
-                        </button>
+                        </Button>
                     ) : (
-                        <button
+                        <Button
                             type="submit"
                             disabled={!canSend}
                             aria-label={dict.chat.send}
-                            className="inline-flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-foreground transition-[opacity,background-color] hover:opacity-90 disabled:bg-muted disabled:text-faint"
+                            variant="ghost"
+                            size="icon"
+                            className="shrink-0 rounded-[10px] bg-primary text-primary-foreground transition-[opacity,background-color] hover:opacity-90 disabled:bg-muted disabled:text-faint"
                         >
                             <ArrowUp className="size-4 stroke-[2.25]" />
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>

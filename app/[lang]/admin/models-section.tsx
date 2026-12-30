@@ -1,3 +1,4 @@
+import { Button, Input, Select } from "@pdlc/ui/ui"
 import {
     AlertCircle,
     Check,
@@ -21,15 +22,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-} from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { useDictionary } from "@/hooks/use-dictionary"
 import { formatMessage } from "@/lib/i18n/utils"
@@ -221,7 +214,7 @@ function ProviderDetail({
                             disabled={disabled}
                             placeholder={dict.admin.modelIdPlaceholder}
                             spellCheck={false}
-                            className="h-8 w-48 font-mono text-xs"
+                            className="w-48 font-mono text-xs"
                             onChange={(e) => setModelInput(e.target.value)}
                             onKeyDown={(e) => {
                                 if (e.key === "Enter") addModel(modelInput)
@@ -231,7 +224,6 @@ function ProviderDetail({
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="h-8"
                             disabled={disabled || !modelInput.trim()}
                             aria-label={dict.admin.addModel}
                             onClick={() => addModel(modelInput)}
@@ -240,25 +232,16 @@ function ProviderDetail({
                         </Button>
                         {suggestions.length > 0 && (
                             <Select
+                                placeholder={dict.admin.suggested}
                                 value=""
                                 disabled={disabled}
                                 onValueChange={(v) => addModel(v)}
-                            >
-                                <SelectTrigger className="h-8 w-28 text-xs">
-                                    {dict.admin.suggested}
-                                </SelectTrigger>
-                                <SelectContent className="max-h-72">
-                                    {suggestions.map((m) => (
-                                        <SelectItem
-                                            key={m}
-                                            value={m}
-                                            className="font-mono text-xs"
-                                        >
-                                            {m}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                                options={suggestions.map((m) => ({
+                                    value: m,
+                                    label: m,
+                                }))}
+                                className="w-28 text-xs"
+                            />
                         )}
                     </div>
                 </div>
@@ -318,7 +301,7 @@ function ProviderDetail({
                                             type="button"
                                             variant="ghost"
                                             size="sm"
-                                            className="h-7 px-2 text-xs"
+                                            className="px-2 text-xs"
                                             disabled={
                                                 disabled || testing !== null
                                             }
@@ -345,7 +328,6 @@ function ProviderDetail({
                                             type="button"
                                             variant="ghost"
                                             size="icon"
-                                            className="h-7 w-7"
                                             disabled={disabled}
                                             aria-label={formatMessage(
                                                 dict.admin.removeModel,
@@ -540,54 +522,26 @@ export function ModelsSection({
                         value=""
                         disabled={disabled}
                         onValueChange={(v) => addProvider(v as ProviderName)}
-                    >
-                        <SelectTrigger className="w-full">
-                            <Plus
-                                className="mr-1 h-4 w-4 text-muted-foreground"
-                                aria-hidden="true"
-                            />
-                            {dict.modelConfig.addProvider}
-                        </SelectTrigger>
-                        <SelectContent className="max-h-72">
-                            {(Object.keys(PROVIDERS) as ProviderName[]).map(
-                                (p) => {
-                                    // Global-credential providers already in
-                                    // the env config can't be added here —
-                                    // panel credentials would override theirs.
-                                    // The server accepts the provider of a
-                                    // lone AI_MODEL: more of its models are
-                                    // added here.
-                                    const envBlocked =
-                                        !!PROVIDERS[p].fixedCredentials &&
-                                        envProviders.some(
-                                            (e) =>
-                                                e.provider === p &&
-                                                !e.loneModel,
-                                        )
-                                    return (
-                                        <SelectItem
-                                            key={p}
-                                            value={p}
-                                            disabled={envBlocked}
-                                        >
-                                            <div className="flex items-center gap-2">
-                                                <ProviderLogo provider={p} />
-                                                {PROVIDERS[p].label}
-                                                {envBlocked && (
-                                                    <span className="text-xs text-muted-foreground">
-                                                        {
-                                                            dict.admin
-                                                                .managedViaEnv
-                                                        }
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </SelectItem>
+                        placeholder={dict.modelConfig.addProvider}
+                        options={(Object.keys(PROVIDERS) as ProviderName[]).map(
+                            (p) => {
+                                const envBlocked =
+                                    !!PROVIDERS[p].fixedCredentials &&
+                                    envProviders.some(
+                                        (e) => e.provider === p && !e.loneModel,
                                     )
-                                },
-                            )}
-                        </SelectContent>
-                    </Select>
+                                return {
+                                    value: p,
+                                    label: envBlocked
+                                        ? `${PROVIDERS[p].label} - ${dict.admin.managedViaEnv}`
+                                        : PROVIDERS[p].label,
+                                    icon: <ProviderLogo provider={p} />,
+                                    disabled: envBlocked,
+                                }
+                            },
+                        )}
+                        className="w-full"
+                    />
                 </div>
             </div>
 

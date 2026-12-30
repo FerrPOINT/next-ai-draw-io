@@ -1,3 +1,4 @@
+import { Button, Input } from "@pdlc/ui/ui"
 import { isToolUIPart, type UIMessage } from "ai"
 import {
     AlertCircle,
@@ -59,18 +60,20 @@ function ActionButton({
     children: React.ReactNode
 }) {
     return (
-        <button
+        <Button
             type="button"
             onClick={onClick}
             title={label}
             aria-label={label}
+            variant="ghost"
+            size="icon"
             className={cn(
-                "inline-flex size-7 items-center justify-center rounded-lg text-faint transition-colors hover:bg-accent hover:text-foreground [&_svg]:size-3.5",
+                "rounded-lg text-faint transition-colors hover:text-foreground [&_svg]:size-3.5",
                 active && "text-foreground",
             )}
         >
             {children}
-        </button>
+        </Button>
     )
 }
 
@@ -261,21 +264,25 @@ function UserMessage({
                     className="w-full resize-none rounded-xl border border-foreground/20 bg-card px-3 py-2.5 text-sm outline-none focus:shadow-[0_0_0_4px_var(--accent)]"
                 />
                 <div className="flex justify-end gap-2">
-                    <button
+                    <Button
                         type="button"
                         onClick={() => setEditing(false)}
-                        className="h-7 rounded-lg px-3 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+                        variant="ghost"
+                        size="sm"
+                        className="rounded-lg px-3 text-xs text-muted-foreground hover:text-foreground"
                     >
                         {dict.common.cancel}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         onClick={submitEdit}
                         disabled={!editText.trim()}
-                        className="h-7 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground disabled:opacity-40"
+                        variant="ghost"
+                        size="sm"
+                        className="rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground disabled:opacity-40"
                     >
                         {dict.chat.saveAndSubmit}
-                    </button>
+                    </Button>
                 </div>
             </div>
         )
@@ -761,7 +768,7 @@ function FeedbackReasons({
                 })}
             </div>
             <div className="flex gap-2">
-                <input
+                <Input
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     onKeyDown={(e) => {
@@ -773,17 +780,19 @@ function FeedbackReasons({
                     placeholder={dict.feedback.notePlaceholder}
                     aria-label={dict.feedback.notePlaceholder}
                     maxLength={1000}
-                    className="h-8 min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:border-ring"
+                    className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2.5 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:border-ring"
                 />
-                <button
+                <Button
                     type="button"
                     onClick={() => void send()}
                     disabled={!canSend}
-                    className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-90 disabled:opacity-50"
                     data-testid="feedback-send"
                 >
                     {dict.feedback.send}
-                </button>
+                </Button>
             </div>
         </div>
     )
@@ -812,8 +821,7 @@ function ErrorNotice({
     const split = text.indexOf("\n\n")
     const headline = split >= 0 ? text.slice(0, split) : text
     const detail = split >= 0 ? text.slice(split + 2).trim() : ""
-    const button =
-        "inline-flex h-7 items-center gap-1 rounded-lg px-2.5 text-xs font-medium"
+    const button = "items-center gap-1 rounded-lg px-2.5 text-xs font-medium"
     return (
         <div
             role="alert"
@@ -833,21 +841,25 @@ function ErrorNotice({
                     {(openModelConfig || onRetry || onReport) && (
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
                             {openModelConfig && (
-                                <button
+                                <Button
                                     type="button"
                                     onClick={onOpenModelConfig}
+                                    variant="ghost"
+                                    size="sm"
                                     className={cn(
                                         button,
-                                        "bg-primary text-primary-foreground hover:opacity-90",
+                                        "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-90",
                                     )}
                                 >
                                     {dict.errors.llm.openModelSettings}
-                                </button>
+                                </Button>
                             )}
                             {onRetry && (
-                                <button
+                                <Button
                                     type="button"
                                     onClick={onRetry}
+                                    variant="outline"
+                                    size="sm"
                                     className={cn(
                                         button,
                                         "border border-border bg-card text-foreground hover:bg-accent",
@@ -856,12 +868,14 @@ function ErrorNotice({
                                 >
                                     <RotateCcw className="size-3.5" />
                                     {dict.chat.retry}
-                                </button>
+                                </Button>
                             )}
                             {onReport && (
-                                <button
+                                <Button
                                     type="button"
                                     onClick={onReport}
+                                    variant="ghost"
+                                    size="sm"
                                     className={cn(
                                         button,
                                         "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -870,7 +884,7 @@ function ErrorNotice({
                                 >
                                     <Flag className="size-3.5" />
                                     {dict.report.button}
-                                </button>
+                                </Button>
                             )}
                         </div>
                     )}
@@ -893,15 +907,17 @@ function StoppedNotice({ onRetry }: { onRetry?: () => void }) {
         >
             {dict.versions.stopped}
             {onRetry && (
-                <button
+                <Button
                     type="button"
                     onClick={onRetry}
-                    className="inline-flex h-7 items-center gap-1 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-accent"
+                    variant="outline"
+                    size="sm"
+                    className="gap-1 rounded-lg border-border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-accent"
                     data-testid="retry-button"
                 >
                     <RotateCcw className="size-3.5" />
                     {dict.chat.retry}
-                </button>
+                </Button>
             )}
         </div>
     )
