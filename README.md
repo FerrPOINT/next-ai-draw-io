@@ -194,6 +194,10 @@ Open [http://localhost:6002](http://localhost:6002).
 
 **Several models and the admin panel**: list several model IDs in `AI_MODEL` separated by commas, or configure models from several providers with the `AI_MODELS_CONFIG` environment variable or an `ai-models.json` file, and every user can use them without a key of their own. Set `ADMIN_PASSWORD` and open `/admin` to manage models, access codes, feature switches, observability and quotas from a web page; see the [admin panel guide](./docs/en/admin-panel.md).
 
+## PDLC fork delivery
+
+GitHub hosts the source and pull requests. Run CI, builds, and authorized artifact publication through [PDLC Forge](https://github.com/FerrPOINT/services-base/blob/main/docs/CI_CONVENTION.md) for the exact source SHA. For local checks use the repository’s npm commands, including `npm run test -- --run` and package-scoped checks for changes under `packages/`. The [PDLC container runbook](https://github.com/FerrPOINT/kubernetes-infra/tree/main/environments/production/PDLC-DIAGRAMS.md) owns the deployed image.
+
 ## Support
 
 -   Questions and ideas: open a [GitHub issue](https://github.com/DayuanJiang/next-ai-draw-io/issues) or email me[at]jiang.jp
